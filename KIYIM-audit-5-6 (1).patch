@@ -1,0 +1,2006 @@
+diff --git a/README.md b/README.md
+index c2d4065..b60fc0f 100644
+--- a/README.md
++++ b/README.md
+@@ -50,7 +50,8 @@ store.update({ name: 'Do\'kon', primary: '#1F7A5C' })
+ ```
+ - Kalit: `<namespace>:brand:<tenantId>`; `storage` almashtiriladi (kelajakda API). Kirish ma'lumoti `sanitizeBrand` bilan tozalanadi.
+ - Ranglar CSS o'zgaruvchilariga (`--brand-*`) yoziladi (`applyBrand`, `<BrandTheme />`).
+-- Logotip: PNG, WebP yoki SVG; shaffoflik va proporsiya saqlanadi. SVG ichida skript yoki tashqi havola bo'lsa rad etiladi.
++- Logotip: PNG, WebP yoki SVG; shaffoflik va proporsiya saqlanadi. SVG `src/brand/svg.ts` orqali tekshiriladi: skript, hodisa, tashqi havola, yuklovchi CSS yoki DTD obyekti bo'lsa rad etiladi, qolgani DOMPurify ro'yxati bo'yicha qayta yig'ilib saqlanadi. Ko'p do'konli serverda SVG serverda ham tekshirilishi shart.
++- O'qilishi: to'ldirilgan tugma rangi oq yozuv 4.5:1 bo'lguncha avtomatik to'qlashtiriladi (`fillFor`), kichik tugma va havolalar 44 px bosish maydoniga ega (`.hit`). Sariq BREND yozuvi logotip bo'lgani uchun kontrast talabiga kirmaydi.
+ - Demo cheklovi: sozlama faqat shu qurilmada saqlanadi, boshqa mijozlarga ko'rinmaydi.
+ 
+ ## Shisha tizimi (`src/index.css`)
+diff --git a/package-lock.json b/package-lock.json
+index ec68229..d362569 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -10,6 +10,7 @@
+       "dependencies": {
+         "@fontsource-variable/fraunces": "^5.3.0",
+         "@fontsource-variable/inter": "^5.3.0",
++        "dompurify": "^3.5.0",
+         "framer-motion": "^14.9.1",
+         "lucide-react": "^1.68.0",
+         "react": "^19.3.1",
+@@ -22,6 +23,7 @@
+         "@types/react": "^19.3.0",
+         "@types/react-dom": "^19.3.0",
+         "@vitejs/plugin-react": "^6.2.1",
++        "jsdom": "^31.0.1",
+         "playwright-core": "^1.64.1",
+         "tailwindcss": "^4.3.4",
+         "typescript": "^7.0.2",
+@@ -497,6 +499,24 @@
+         "node": ">=18"
+       }
+     },
++    "node_modules/@exodus/bytes": {
++      "version": "1.16.0",
++      "resolved": "https://registry.npmjs.org/@exodus/bytes/-/bytes-1.16.0.tgz",
++      "integrity": "sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
++      },
++      "peerDependencies": {
++        "@noble/hashes": "^1.8.0 || ^2.0.0"
++      },
++      "peerDependenciesMeta": {
++        "@noble/hashes": {
++          "optional": true
++        }
++      }
++    },
+     "node_modules/@fontsource-variable/fraunces": {
+       "version": "5.3.0",
+       "resolved": "https://registry.npmjs.org/@fontsource-variable/fraunces/-/fraunces-5.3.0.tgz",
+@@ -1230,6 +1250,13 @@
+         "@types/react": "^19.3.0"
+       }
+     },
++    "node_modules/@types/trusted-types": {
++      "version": "2.0.7",
++      "resolved": "https://registry.npmjs.org/@types/trusted-types/-/trusted-types-2.0.7.tgz",
++      "integrity": "sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==",
++      "license": "MIT",
++      "optional": true
++    },
+     "node_modules/@typescript/typescript-aix-ppc64": {
+       "version": "7.0.2",
+       "resolved": "https://registry.npmjs.org/@typescript/typescript-aix-ppc64/-/typescript-aix-ppc64-7.0.2.tgz",
+@@ -1648,6 +1675,33 @@
+         "node": ">=12"
+       }
+     },
++    "node_modules/bcp-47": {
++      "version": "2.1.2",
++      "resolved": "https://registry.npmjs.org/bcp-47/-/bcp-47-2.1.2.tgz",
++      "integrity": "sha512-wsv86UuNFuPnVieKLyECTT+CP1WSAHeoIg5P3xu2kA9Z+7fVPoKt7dxzSeEhtJel0AI+NW3fIW3KtTKQKUCngg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "is-alphabetical": "^2.0.0",
++        "is-alphanumerical": "^2.0.0",
++        "is-decimal": "^2.0.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/bcp-47-match": {
++      "version": "2.0.3",
++      "resolved": "https://registry.npmjs.org/bcp-47-match/-/bcp-47-match-2.0.3.tgz",
++      "integrity": "sha512-JtTezzbAibu8G0R9op9zb3vcWZd9JF6M0xOYGPn0fNCd7wOpRB1mU2mH9T8gaBGbAAyIIVgB2G7xG0GP98zMAQ==",
++      "dev": true,
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/chai": {
+       "version": "6.3.0",
+       "resolved": "https://registry.npmjs.org/chai/-/chai-6.3.0.tgz",
+@@ -1678,6 +1732,27 @@
+       "devOptional": true,
+       "license": "MIT"
+     },
++    "node_modules/data-urls": {
++      "version": "8.0.0",
++      "resolved": "https://registry.npmjs.org/data-urls/-/data-urls-8.0.0.tgz",
++      "integrity": "sha512-JQUCCK+/CAGbGGx618PlFZMXH81Jtj7t73CHv9dd/zVWvxgGT2zLFRjnKb+Ng46GIwcy+f7f88qd4duqllK+WQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "whatwg-mimetype": "^5.0.0",
++        "whatwg-url": "^17.1.2"
++      },
++      "engines": {
++        "node": "^22.14.0 || >=24.0.0"
++      }
++    },
++    "node_modules/decimal.js": {
++      "version": "10.6.0",
++      "resolved": "https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz",
++      "integrity": "sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/detect-libc": {
+       "version": "2.1.2",
+       "resolved": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+@@ -1688,6 +1763,15 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/dompurify": {
++      "version": "3.5.0",
++      "resolved": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.0.tgz",
++      "integrity": "sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==",
++      "license": "(MPL-2.0 OR Apache-2.0)",
++      "optionalDependencies": {
++        "@types/trusted-types": "^2.0.7"
++      }
++    },
+     "node_modules/enhanced-resolve": {
+       "version": "5.26.1",
+       "resolved": "https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.26.1.tgz",
+@@ -1702,6 +1786,19 @@
+         "node": ">=10.13.0"
+       }
+     },
++    "node_modules/entities": {
++      "version": "9.0.0",
++      "resolved": "https://registry.npmjs.org/entities/-/entities-9.0.0.tgz",
++      "integrity": "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "engines": {
++        "node": ">=20.19.0"
++      },
++      "funding": {
++        "url": "https://github.com/fb55/entities?sponsor=1"
++      }
++    },
+     "node_modules/es-module-lexer": {
+       "version": "2.3.2",
+       "resolved": "https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-2.3.2.tgz",
+@@ -1840,6 +1937,63 @@
+       "dev": true,
+       "license": "ISC"
+     },
++    "node_modules/html-encoding-sniffer": {
++      "version": "7.0.0",
++      "resolved": "https://registry.npmjs.org/html-encoding-sniffer/-/html-encoding-sniffer-7.0.0.tgz",
++      "integrity": "sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@exodus/bytes": "^1.15.1"
++      },
++      "engines": {
++        "node": "^22.13.0 || >=24.0.0"
++      }
++    },
++    "node_modules/is-alphabetical": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/is-alphabetical/-/is-alphabetical-2.0.1.tgz",
++      "integrity": "sha512-FWyyY60MeTNyeSRpkM2Iry0G9hpr7/9kD40mD/cGQEuilcZYS4okz8SN2Q6rLCJ8gbCt6fN+rC+6tMGS99LaxQ==",
++      "dev": true,
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/is-alphanumerical": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/is-alphanumerical/-/is-alphanumerical-2.0.1.tgz",
++      "integrity": "sha512-hmbYhX/9MUMF5uh7tOXyK/n0ZvWpad5caBA17GsC6vyuCqaWliRG5K1qS9inmUhEMaOBIW7/whAnSwveW/LtZw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "is-alphabetical": "^2.0.0",
++        "is-decimal": "^2.0.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/is-decimal": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/is-decimal/-/is-decimal-2.0.1.tgz",
++      "integrity": "sha512-AAB9hiomQs5DXWcRB1rqsxGUstbRroFOPPVAomNk/3XHR5JyEZChOyTWe2oayKnsSsr/kcGqF+z6yuH6HHpN0A==",
++      "dev": true,
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/is-potential-custom-element-name": {
++      "version": "1.0.1",
++      "resolved": "https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz",
++      "integrity": "sha512-bCYeRA2rVibKZd+s2625gGnGF/t7DSqDs4dP7CrLA1m7jKWz6pps0LpYLJN8Q64HtmPKJ1hrN3nzPNKFEKOUiQ==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/jiti": {
+       "version": "2.7.0",
+       "resolved": "https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz",
+@@ -1850,6 +2004,44 @@
+         "jiti": "lib/jiti-cli.mjs"
+       }
+     },
++    "node_modules/jsdom": {
++      "version": "31.0.1",
++      "resolved": "https://registry.npmjs.org/jsdom/-/jsdom-31.0.1.tgz",
++      "integrity": "sha512-CbhJL8ZQg3eKswxSZth4QO9tW0jPIhmR0vtSXQSbKSfWbwIT6hoRc17wdHIVTQ43KI0mdV5iTJr3281IDgVZ5g==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@exodus/bytes": "^1.16.0",
++        "bcp-47": "^2.1.2",
++        "bcp-47-match": "^2.0.3",
++        "data-urls": "^8.0.0",
++        "decimal.js": "^10.6.0",
++        "html-encoding-sniffer": "^7.0.0",
++        "is-potential-custom-element-name": "^1.0.1",
++        "lru-cache": "^11.5.3",
++        "parse5": "^8.1.0",
++        "parse5-parser-stream": "^8.1.0",
++        "saxes": "^6.0.0",
++        "tough-cookie": "^6.0.2",
++        "undici": "^8.12.3",
++        "w3c-xmlserializer": "^6.0.0",
++        "webidl-conversions": "^8.0.1",
++        "whatwg-mimetype": "^5.0.0",
++        "whatwg-url": "^17.3.0",
++        "xml-name-validator": "^5.0.0"
++      },
++      "engines": {
++        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
++      },
++      "peerDependencies": {
++        "@napi-rs/canvas": "^1.0.13"
++      },
++      "peerDependenciesMeta": {
++        "@napi-rs/canvas": {
++          "optional": true
++        }
++      }
++    },
+     "node_modules/lightningcss": {
+       "version": "1.33.0",
+       "resolved": "https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz",
+@@ -2111,6 +2303,16 @@
+         "url": "https://opencollective.com/parcel"
+       }
+     },
++    "node_modules/lru-cache": {
++      "version": "11.5.3",
++      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.3.tgz",
++      "integrity": "sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "engines": {
++        "node": "20 || >=22"
++      }
++    },
+     "node_modules/lucide-react": {
+       "version": "1.68.0",
+       "resolved": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.68.0.tgz",
+@@ -2184,6 +2386,32 @@
+         "node": ">=12.20.0"
+       }
+     },
++    "node_modules/parse5": {
++      "version": "8.1.1",
++      "resolved": "https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz",
++      "integrity": "sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "entities": "^9.0.0"
++      },
++      "funding": {
++        "url": "https://github.com/inikulin/parse5?sponsor=1"
++      }
++    },
++    "node_modules/parse5-parser-stream": {
++      "version": "8.1.1",
++      "resolved": "https://registry.npmjs.org/parse5-parser-stream/-/parse5-parser-stream-8.1.1.tgz",
++      "integrity": "sha512-hMcVbbUJcQmP8rURWUdYrT1flRiBiBVjq/RYGguJpDUgIXSqdYKlE0CxthmdMWoSlBAuL5bUBa73g0pttSy7Hw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "parse5": "^8.1.1"
++      },
++      "funding": {
++        "url": "https://github.com/inikulin/parse5?sponsor=1"
++      }
++    },
+     "node_modules/picocolors": {
+       "version": "1.1.1",
+       "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+@@ -2246,6 +2474,16 @@
+         "node": "^10 || ^12 || >=14"
+       }
+     },
++    "node_modules/punycode": {
++      "version": "2.3.1",
++      "resolved": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
++      "integrity": "sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=6"
++      }
++    },
+     "node_modules/react": {
+       "version": "19.3.1",
+       "resolved": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
+@@ -2339,6 +2577,19 @@
+         "@rolldown/binding-win32-x64-msvc": "1.2.16"
+       }
+     },
++    "node_modules/saxes": {
++      "version": "6.0.0",
++      "resolved": "https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz",
++      "integrity": "sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "xmlchars": "^2.2.0"
++      },
++      "engines": {
++        "node": ">=v12.22.7"
++      }
++    },
+     "node_modules/scheduler": {
+       "version": "0.28.0",
+       "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
+@@ -2426,6 +2677,52 @@
+         "url": "https://github.com/sponsors/SuperchupuDev"
+       }
+     },
++    "node_modules/tldts": {
++      "version": "7.6.1",
++      "resolved": "https://registry.npmjs.org/tldts/-/tldts-7.6.1.tgz",
++      "integrity": "sha512-+q5zzJwjNwBPQV30jnqIaQMeZ/nQfc790uMq1vDj3kCGKNfokh+HYfwtd1d80OdSPNVS+mHV8vMd+yDtlK/+mQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "tldts-core": "^7.6.1"
++      },
++      "bin": {
++        "tldts": "bin/cli.js"
++      }
++    },
++    "node_modules/tldts-core": {
++      "version": "7.6.1",
++      "resolved": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.1.tgz",
++      "integrity": "sha512-FzTCzmZVba1BJVZQJTGVfaRUV5dxPNV4nQZZuFrSitnsXS3k81XyDBhOUzB9/41cyVKdt2TW3YfIv9KKCBMMXg==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/tough-cookie": {
++      "version": "6.1.0",
++      "resolved": "https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.1.0.tgz",
++      "integrity": "sha512-FTxc8u8Kl2tz0Lat1u8ksvcy8bwHRyEMawwTWybo51JqaC6O7SvfuhAKg+Ld6VqyIe2QRJBzY9HA7y2WyFRT2w==",
++      "dev": true,
++      "license": "BSD-3-Clause",
++      "dependencies": {
++        "tldts": "^7.0.5"
++      },
++      "engines": {
++        "node": ">=16"
++      }
++    },
++    "node_modules/tr46": {
++      "version": "7.0.0",
++      "resolved": "https://registry.npmjs.org/tr46/-/tr46-7.0.0.tgz",
++      "integrity": "sha512-BcDSDW+SIGWVOns1Zm6Yg91q9AEj7eaID0QDY9oIqJD1A8dscNwMcl9Sms2DeuWCNov1X0/oXanHGYQBSLwZsg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "punycode": "^2.3.1"
++      },
++      "engines": {
++        "node": "^22.14.0 || >=24.0.0"
++      }
++    },
+     "node_modules/tslib": {
+       "version": "2.9.1",
+       "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
+@@ -2488,6 +2785,16 @@
+         "@typescript/typescript-win32-x64": "7.0.2"
+       }
+     },
++    "node_modules/undici": {
++      "version": "8.13.1",
++      "resolved": "https://registry.npmjs.org/undici/-/undici-8.13.1.tgz",
++      "integrity": "sha512-Kt7EaPjh0s93lJH/PmW3d5rhkcpUa6fS3jqZ7+YGxNd9L7Xy/i827xe4C2uhhq+pJebM4tQOl5AgHmW11G5Skg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=22.19.0"
++      }
++    },
+     "node_modules/undici-types": {
+       "version": "8.9.0",
+       "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz",
+@@ -2656,6 +2963,54 @@
+         }
+       }
+     },
++    "node_modules/w3c-xmlserializer": {
++      "version": "6.0.0",
++      "resolved": "https://registry.npmjs.org/w3c-xmlserializer/-/w3c-xmlserializer-6.0.0.tgz",
++      "integrity": "sha512-4Nsy8K5Tr6SPDH9jhKJOHf7ChDrc1zufZTVSF7x72hwuEXBqxqk9G6cK+K2NRUtB3iELRJqjXb4JPDMBjMTl2Q==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "xml-name-validator": "^5.0.0"
++      },
++      "engines": {
++        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
++      }
++    },
++    "node_modules/webidl-conversions": {
++      "version": "8.0.1",
++      "resolved": "https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-8.0.1.tgz",
++      "integrity": "sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "engines": {
++        "node": ">=20"
++      }
++    },
++    "node_modules/whatwg-mimetype": {
++      "version": "5.0.0",
++      "resolved": "https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-5.0.0.tgz",
++      "integrity": "sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=20"
++      }
++    },
++    "node_modules/whatwg-url": {
++      "version": "17.3.0",
++      "resolved": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-17.3.0.tgz",
++      "integrity": "sha512-KwOAJrpf+GTgBvcBQJcP38sMF0DsQKdwtG+TxM2pW44P6E5k0hDbWrDmyuJDIF0Uef0aQq0ZoJs+5oI+k8ddhg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@exodus/bytes": "^1.16.0",
++        "tr46": "^7.0.0",
++        "webidl-conversions": "^8.0.1"
++      },
++      "engines": {
++        "node": "^22.14.0 || >=24.0.0"
++      }
++    },
+     "node_modules/why-is-node-running": {
+       "version": "3.2.1",
+       "resolved": "https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-3.2.1.tgz",
+@@ -2668,6 +3023,23 @@
+       "engines": {
+         "node": ">=20.11"
+       }
++    },
++    "node_modules/xml-name-validator": {
++      "version": "5.0.0",
++      "resolved": "https://registry.npmjs.org/xml-name-validator/-/xml-name-validator-5.0.0.tgz",
++      "integrity": "sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/xmlchars": {
++      "version": "2.2.0",
++      "resolved": "https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz",
++      "integrity": "sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==",
++      "dev": true,
++      "license": "MIT"
+     }
+   }
+ }
+diff --git a/package.json b/package.json
+index 688cb1c..151acc7 100644
+--- a/package.json
++++ b/package.json
+@@ -13,6 +13,7 @@
+   "dependencies": {
+     "@fontsource-variable/fraunces": "^5.3.0",
+     "@fontsource-variable/inter": "^5.3.0",
++    "dompurify": "^3.5.0",
+     "framer-motion": "^14.9.1",
+     "lucide-react": "^1.68.0",
+     "react": "^19.3.1",
+@@ -25,6 +26,7 @@
+     "@types/react": "^19.3.0",
+     "@types/react-dom": "^19.3.0",
+     "@vitejs/plugin-react": "^6.2.1",
++    "jsdom": "^31.0.1",
+     "playwright-core": "^1.64.1",
+     "tailwindcss": "^4.3.4",
+     "typescript": "^7.0.2",
+diff --git a/src/admin/AdminApp.tsx b/src/admin/AdminApp.tsx
+index e87eef1..988d57c 100644
+--- a/src/admin/AdminApp.tsx
++++ b/src/admin/AdminApp.tsx
+@@ -35,7 +35,7 @@ function Screen({ icon, title, hint, children }: { icon: ReactNode; title: strin
+       <p className="mt-2 max-w-[32ch] text-sm text-navy-soft">{hint}</p>
+       <div className="mt-6 flex flex-col gap-3">
+         {children}
+-        <Link to="/" className="text-[13px] font-semibold text-primary-ink">{A.back}</Link>
++        <Link to="/" className="hit inline-block text-[13px] font-semibold text-primary-ink">{A.back}</Link>
+       </div>
+     </div>
+   )
+@@ -68,7 +68,7 @@ function Shell({ me }: { me: Me }) {
+               </div>
+               <div className="flex shrink-0 items-center gap-2">
+                 <Badge tone={me.role === 'owner' ? 'new' : 'confirmed'}>{A.role[me.role]}</Badge>
+-                <Link to="/" aria-label={A.back} className="glass grid size-10 place-items-center rounded-full lg:hidden"><ArrowLeft className="size-[18px]" /></Link>
++                <Link to="/" aria-label={A.back} className="hit glass grid size-10 place-items-center rounded-full lg:hidden"><ArrowLeft className="size-[18px]" /></Link>
+               </div>
+             </div>
+             <nav aria-label="Admin" className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
+@@ -79,7 +79,7 @@ function Shell({ me }: { me: Me }) {
+                 </NavLink>
+               ))}
+             </nav>
+-            <Link to="/" className="mt-4 hidden items-center gap-2 px-3.5 text-[13px] font-semibold text-primary-ink lg:flex"><ArrowLeft className="size-4" />{A.back}</Link>
++            <Link to="/" className="mt-4 hidden min-h-11 items-center gap-2 px-3.5 text-[13px] font-semibold text-primary-ink lg:flex"><ArrowLeft className="size-4" />{A.back}</Link>
+           </header>
+         </aside>
+         <main className="min-w-0 flex-1 px-4 pb-16 pt-3 lg:px-0 lg:pt-6" style={{ paddingBottom: 'calc(var(--safe-bottom) + 64px)' }}>
+diff --git a/src/admin/pages/Orders.tsx b/src/admin/pages/Orders.tsx
+index 4c4a434..18ced8e 100644
+--- a/src/admin/pages/Orders.tsx
++++ b/src/admin/pages/Orders.tsx
+@@ -127,7 +127,7 @@ function OrderSheet({ id, onClose, onChanged }: { id: string | null; onClose: ()
+ 
+           <section className="rounded-2xl glass-card p-3.5">
+             <Row k="Ism">{o.contact.name}</Row>
+-            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex items-center gap-1 text-primary-ink"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
++            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex min-h-11 items-center gap-1 text-primary-ink underline underline-offset-2"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
+             <Row k="Manzil">{o.contact.address}</Row>
+             {o.contact.comment && <Row k="Izoh">{o.contact.comment}</Row>}
+             <Row k="Telegram">{d.customer.username ? `@${d.customer.username}` : d.customer.name}</Row>
+diff --git a/src/admin/pages/Pickup.tsx b/src/admin/pages/Pickup.tsx
+index bbdcbb0..de9c262 100644
+--- a/src/admin/pages/Pickup.tsx
++++ b/src/admin/pages/Pickup.tsx
+@@ -110,7 +110,7 @@ function PickupSheet({ id, onClose, onChanged }: { id: string | null; onClose: (
+           {act.error && <Notice>{act.error}</Notice>}
+           <section className="rounded-2xl glass-card p-3.5">
+             <Row k="Ism">{o.contact.name}</Row>
+-            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex items-center gap-1 text-primary-ink"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
++            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex min-h-11 items-center gap-1 text-primary-ink underline underline-offset-2"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
+             {o.contact.comment && <Row k="Izoh">{o.contact.comment}</Row>}
+             {o.status === 'pending' && <Row k="Qabul muddati">{when(o.pendingExpiresAt)}</Row>}
+             {o.status === 'ready_for_pickup' && <Row k="Saqlanadi">{when(o.readyExpiresAt)} gacha</Row>}
+diff --git a/src/admin/pages/ProductEdit.tsx b/src/admin/pages/ProductEdit.tsx
+index 8348a0d..4e800e8 100644
+--- a/src/admin/pages/ProductEdit.tsx
++++ b/src/admin/pages/ProductEdit.tsx
+@@ -99,7 +99,7 @@ export function ProductEdit() {
+   return (
+     <div data-testid="admin-product-edit">
+       <div className="mb-3 flex items-center gap-3">
+-        <Link to="/admin/products" aria-label={A.back} className="glass grid size-10 place-items-center rounded-full"><ArrowLeft className="size-5" /></Link>
++        <Link to="/admin/products" aria-label={A.back} className="hit glass grid size-10 place-items-center rounded-full"><ArrowLeft className="size-5" /></Link>
+         <h1 className="min-w-0 flex-1 truncate text-2xl">{isNew ? 'Yangi mahsulot' : product?.name}</h1>
+         {product && <Badge tone={product.active ? 'on' : 'off'}>{product.active ? 'Faol' : 'Yashirin'}</Badge>}
+       </div>
+@@ -137,7 +137,7 @@ export function ProductEdit() {
+               </div>
+               <div className="flex items-center justify-between gap-3">
+                 {v.id ? (
+-                  <span className="text-[12px] text-navy-soft">Omborda: <b>{v.current}</b>{v.reserved ? ` (band: ${v.reserved})` : ''} · <Link to="/admin/inventory" className="text-primary-ink">o'zgartirish</Link></span>
++                  <span className="text-[12px] text-navy-soft">Omborda: <b>{v.current}</b>{v.reserved ? ` (band: ${v.reserved})` : ''} · <Link to="/admin/inventory" className="inline-flex min-h-11 items-center font-bold text-primary-ink underline underline-offset-2">o'zgartirish</Link></span>
+                 ) : (
+                   <Input placeholder="Boshlang'ich soni" inputMode="numeric" value={v.quantity} maxLength={6} onChange={(e) => setVar(i, { quantity: e.target.value.replace(/\D/g, '') })} aria-label="Boshlang'ich miqdor" className="max-w-40" />
+                 )}
+@@ -166,8 +166,8 @@ export function ProductEdit() {
+                   {imageUrl(im.path) && <img src={imageUrl(im.path)!} alt="" className="size-full object-cover" loading="lazy" />}
+                   {n === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-navy/80 px-2 py-0.5 text-[10px] font-bold text-white">asosiy</span>}
+                   <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between">
+-                    {n !== 0 ? <button type="button" aria-label="Asosiy qilish" onClick={() => void imgAct('image_cover', im.id)} className="grid size-9 place-items-center rounded-full bg-white/90"><Star className="size-4" /></button> : <span />}
+-                    <button type="button" aria-label="O'chirish" onClick={() => void imgAct('image_delete', im.id)} className="grid size-9 place-items-center rounded-full bg-white/90 text-danger-deep"><Trash2 className="size-4" /></button>
++                    {n !== 0 ? <button type="button" aria-label="Asosiy qilish" onClick={() => void imgAct('image_cover', im.id)} className="hit grid size-9 place-items-center rounded-full bg-white/90"><Star className="size-4" /></button> : <span />}
++                    <button type="button" aria-label="O'chirish" onClick={() => void imgAct('image_delete', im.id)} className="hit grid size-9 place-items-center rounded-full bg-white/90 text-danger-deep"><Trash2 className="size-4" /></button>
+                   </div>
+                 </div>
+               ))}
+diff --git a/src/admin/ui.tsx b/src/admin/ui.tsx
+index 76d4e6c..b7289c2 100644
+--- a/src/admin/ui.tsx
++++ b/src/admin/ui.tsx
+@@ -67,8 +67,8 @@ export function Chips<T extends string>({ value, options, onChange, label }: { v
+     <div role="tablist" aria-label={label} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+       {options.map((o) => (
+         <button key={o.id} type="button" role="tab" aria-selected={value === o.id} onClick={() => onChange(o.id)}
+-          className={`min-h-10 shrink-0 rounded-full px-4 text-[13px] font-semibold transition-colors ${value === o.id ? 'bg-secondary text-on-secondary' : 'glass-pill text-navy'}`}>
+-          {o.label}{o.count !== undefined && <span className="ml-1.5 opacity-70">{o.count}</span>}
++          className={`min-h-11 shrink-0 rounded-full px-4 text-[13px] font-semibold transition-colors ${value === o.id ? 'bg-secondary text-on-secondary' : 'glass-pill text-navy'}`}>
++          {o.label}{o.count !== undefined && <span className="ml-1.5 font-medium">{o.count}</span>}
+         </button>
+       ))}
+     </div>
+diff --git a/src/brand/BrandSettings.tsx b/src/brand/BrandSettings.tsx
+index 2ae0989..e21b50d 100644
+--- a/src/brand/BrandSettings.tsx
++++ b/src/brand/BrandSettings.tsx
+@@ -13,7 +13,7 @@ import type { Backdrop, GlassLevel } from './types'
+ const LOGO_ERRORS: Record<LogoErrorCode, string> = {
+   type: 'Faqat PNG, SVG yoki WebP fayl yuklang.',
+   size: "Fayl juda katta. PNG/WebP 4 MB gacha, SVG 200 KB gacha bo'lsin.",
+-  unsafe: "Bu SVG ichida skript yoki tashqi havola bor, xavfsizlik uchun qabul qilinmadi.",
++  unsafe: "Bu SVG ichida skript, tashqi havola yoki boshqa xavfli element bor. Xavfsizlik uchun qabul qilinmadi.",
+   broken: "Faylni o'qib bo'lmadi. Boshqa fayl tanlang.",
+ }
+ 
+@@ -144,7 +144,7 @@ export function BrandSettings({ store = brandStore, disabled = false }: { store?
+           {PRESETS.map((p) => {
+             const on = brand.primary === p.primary && brand.secondary === p.secondary && brand.nameColor === p.nameColor
+             return (
+-              <button key={p.id} type="button" data-testid={`brand-preset-${p.id}`} aria-pressed={on} onClick={() => update({ primary: p.primary, secondary: p.secondary, nameColor: p.nameColor })} className={`glass-pill inline-flex min-h-10 items-center gap-2 rounded-full pl-2 pr-3.5 text-[13px] font-bold ${on ? 'ring-2 ring-primary' : ''}`}>
++              <button key={p.id} type="button" data-testid={`brand-preset-${p.id}`} aria-pressed={on} onClick={() => update({ primary: p.primary, secondary: p.secondary, nameColor: p.nameColor })} className={`glass-pill inline-flex min-h-11 items-center gap-2 rounded-full pl-2 pr-3.5 text-[13px] font-bold ${on ? 'ring-2 ring-primary' : ''}`}>
+                 <span className="flex -space-x-1.5" aria-hidden>
+                   <span className="size-6 rounded-full border border-white" style={{ background: p.primary }} />
+                   <span className="size-6 rounded-full border border-white" style={{ background: p.secondary }} />
+@@ -240,7 +240,7 @@ function Segmented<T extends string>({ id, label, options, value, onChange }: {
+       <span className="mb-1 block text-[13px] font-semibold text-navy-soft">{label}</span>
+       <div role="radiogroup" aria-label={label} className="glass-field flex gap-1 rounded-full p-1">
+         {options.map((o) => (
+-          <button key={o.id} type="button" role="radio" aria-checked={value === o.id} data-testid={`brand-${id}-${o.id}`} onClick={() => onChange(o.id)} className={`min-h-10 flex-1 rounded-full text-[13px] font-bold transition-colors ${value === o.id ? 'bg-secondary text-on-secondary' : ''}`}>
++          <button key={o.id} type="button" role="radio" aria-checked={value === o.id} data-testid={`brand-${id}-${o.id}`} onClick={() => onChange(o.id)} className={`min-h-11 flex-1 rounded-full text-[13px] font-bold transition-colors ${value === o.id ? 'bg-secondary text-on-secondary' : ''}`}>
+             {o.label}
+           </button>
+         ))}
+diff --git a/src/brand/color.ts b/src/brand/color.ts
+index dcf4f66..5eb9854 100644
+--- a/src/brand/color.ts
++++ b/src/brand/color.ts
+@@ -36,6 +36,23 @@ export const INK = '#14202B'
+ /** Text colour on a filled button of colour `bg`: white while it is clearly legible, otherwise dark ink. */
+ export const onColor = (bg: string): string => (contrast('#FFFFFF', bg) >= 3.2 || contrast('#FFFFFF', bg) >= contrast(INK, bg) ? '#FFFFFF' : INK)
+ 
++/** white text on a filled button needs 4.5:1; the margin covers the light reflex drawn over the button */
++export const MIN_FILL_TEXT = 4.9
++
++/** Fill of a button in a brand colour. A mid tone that carries white text is deepened just enough to reach WCAG AA;
++ *  a light colour keeps its own tone and takes dark text. */
++export function fillFor(color: string): string {
++  if (onColor(color) !== '#FFFFFF') return color
++  for (let step = 0; step <= 100; step++) {
++    const c = mix(color, '#000000', step / 100)
++    if (contrast('#FFFFFF', c) >= MIN_FILL_TEXT) return c
++  }
++  return INK
++}
++
++/** the darkest background small text can sit on: the page gradient where a brand colour tints it */
++export const TEXT_SURFACE = '#D6CFCB'
++
+ /** the darkest light surface of the app: what text and controls have to stand out from */
+ export const SURFACE = '#EEEAE4'
+ 
+diff --git a/src/brand/logo.ts b/src/brand/logo.ts
+index dcb547d..f33ef1f 100644
+--- a/src/brand/logo.ts
++++ b/src/brand/logo.ts
+@@ -1,8 +1,9 @@
+ /**
+  * Logo intake. Accepts PNG, WebP and SVG (formats that can be transparent), keeps the proportions and the transparency,
+- * and never paints a background. The result is a data URL that is only ever shown through <img>, where SVG cannot run
+- * scripts; SVG files with active or external content are rejected anyway (defence in depth for a multi-tenant future).
++ * and never paints a background. SVG is checked and rebuilt by ./svg.ts (active or external content is rejected), and
++ * the result is only ever shown through <img>, where SVG cannot run scripts anyway.
+  */
++import { sanitizeSvg } from './svg'
+ import type { BrandLogo } from './types'
+ 
+ export const LOGO_ACCEPT = '.png,.svg,.webp,image/png,image/svg+xml,image/webp'
+@@ -33,21 +34,6 @@ export function sniffLogo(bytes: Uint8Array): LogoKind | null {
+   return null
+ }
+ 
+-export function isSafeSvg(text: string): boolean {
+-  const banned = [
+-    /<script[\s>/]/i,
+-    /<foreignObject[\s>/]/i,
+-    /<(iframe|object|embed|audio|video)[\s>/]/i,
+-    /<!ENTITY/i,
+-    /[\s"'/]on[a-z]+\s*=/i, // event handlers
+-    /javascript\s*:/i,
+-    /(?:xlink:)?href\s*=\s*["'](?!\s*(?:#|data:image\/(?:png|jpe?g|webp|gif);))/i, // anything that points outside the file
+-    /url\((?!\s*["']?\s*(?:#|data:))/i,
+-    /@import/i,
+-  ]
+-  return /<svg[\s>/]/i.test(text) && /<\/svg\s*>|<svg[^>]*\/>/i.test(text) && !banned.some((re) => re.test(text))
+-}
+-
+ /** Size of an SVG from width/height or, failing that, its viewBox; null if it declares neither. */
+ export function svgSize(text: string): { width: number; height: number; declared: boolean } | null {
+   const tag = /<svg\b[^>]*>/i.exec(text)?.[0]
+@@ -90,9 +76,11 @@ export async function readLogo(file: Blob): Promise<BrandLogo> {
+ 
+   if (kind === 'svg') {
+     if (bytes.length > MAX_SVG_BYTES) throw new LogoError('size')
+-    const text = new TextDecoder().decode(bytes)
+-    if (!isSafeSvg(text)) throw new LogoError('unsafe')
++    const clean = await sanitizeSvg(new TextDecoder().decode(bytes))
++    if (!clean.ok) throw new LogoError(clean.reason)
++    const text = clean.svg
+     const src = `data:image/svg+xml;base64,${base64(new TextEncoder().encode(withSvgSize(text)))}`
++    if (src.length > MAX_DATA_URL) throw new LogoError('size')
+     const img = await loadImage(src)
+     const size = svgSize(text) ?? { width: img.naturalWidth || 300, height: img.naturalHeight || 150 }
+     return { src, width: size.width, height: size.height }
+diff --git a/src/brand/svg.ts b/src/brand/svg.ts
+new file mode 100644
+index 0000000..1a593a3
+--- /dev/null
++++ b/src/brand/svg.ts
+@@ -0,0 +1,149 @@
++/**
++ * SVG logo sanitizer. The file is read with the same XML parser the browser uses to draw it, then goes through two
++ * independent layers:
++ *  1. policy: anything active or external REJECTS the file (scripts, event handlers, foreign content, remote or script
++ *     URLs, CSS that can load something, DTD entities, stylesheet instructions, "bomb" reference chains);
++ *  2. rebuild: what passes is reduced to drawing elements and attributes (DOMPurify's SVG allowlist) and serialized
++ *     again. Only that new text is ever stored, never the uploaded one.
++ * Browser only (DOMParser). A server that accepts logos from many shops must run its own check as well.
++ */
++const SVG_NS = 'http://www.w3.org/2000/svg'
++const XHTML_NS = 'http://www.w3.org/1999/xhtml'
++const XLINK_NS = 'http://www.w3.org/1999/xlink'
++const XML_NS = 'http://www.w3.org/XML/1998/namespace'
++const XMLNS_NS = 'http://www.w3.org/2000/xmlns/'
++
++export const MAX_SVG_ELEMENTS = 5000
++/** elements drawn once every <use> is expanded */
++const MAX_SVG_EXPANDED = 20_000
++
++export type SvgResult = { ok: true; svg: string } | { ok: false; reason: 'unsafe' | 'broken' }
++
++const ACTIVE_ELEMENTS = new Set(['script', 'foreignobject', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'portal', 'audio', 'video', 'handler', 'listener', 'meta', 'link', 'base', 'form'])
++const ANIMATION_ELEMENTS = new Set(['animate', 'animatecolor', 'animatemotion', 'animatetransform', 'set', 'discard'])
++
++const INTERNAL_REF = /^\s*#[^\s"'<>]*\s*$/
++const RASTER_DATA = /^\s*data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]*$/i
++/** the only url() forms allowed in CSS: a reference inside the file, or an embedded raster image or font */
++const SAFE_CSS_URL = /^url\(\s*(["']?)\s*(?:#[^"'()\s]+|data:(?:image\/(?:png|jpe?g|webp|gif)|font\/(?:woff2?|ttf|otf)|application\/(?:x-)?font-(?:woff2?|ttf|otf|truetype|opentype));(?:charset=[\w-]+;)?base64,[a-z0-9+/=\s]*)\s*\1\s*\)/i
++
++export function isSafeCss(css: string): boolean {
++  if (css.includes('\\')) return false // escapes can spell any of the words below
++  if (/@(?!(?:font-face|media|supports|(?:-webkit-)?keyframes)(?![\w-]))/i.test(css)) return false
++  if (/expression\s*\(|-moz-binding|behavior\s*:|(?:java|vb)script\s*:|(?:image-set|image|cross-fade|element|paint|src)\s*\(/i.test(css)) return false
++  for (const m of css.matchAll(/url\s*\(/gi)) if (!SAFE_CSS_URL.test(css.slice(m.index))) return false
++  return true
++}
++
++const parse = (text: string): Document | null => {
++  const doc = new DOMParser().parseFromString(text, 'image/svg+xml')
++  const root = doc.documentElement
++  if (!root || doc.getElementsByTagName('parsererror').length) return null
++  return root.localName === 'svg' && root.namespaceURI === SVG_NS ? doc : null
++}
++
++const hrefOf = (el: Element) => el.getAttribute('href') ?? el.getAttributeNS(XLINK_NS, 'href')
++
++/** true when expanding every <use> stays small and never refers back to itself */
++function referencesAreBounded(root: Element, elements: Element[]): boolean {
++  const byId = new Map<string, Element>()
++  for (const el of elements) {
++    const id = el.getAttribute('id')
++    if (id && !byId.has(id)) byId.set(id, el)
++  }
++  const cost = new Map<Element, number>()
++  const open = new Set<Element>()
++  const measure = (el: Element, depth: number): number => {
++    const known = cost.get(el)
++    if (known !== undefined) return known
++    if (open.has(el) || depth > 200) return Infinity
++    open.add(el)
++    let n = 1
++    for (const child of Array.from(el.children)) n += measure(child, depth + 1)
++    if (el.localName === 'use') {
++      const target = byId.get((hrefOf(el) ?? '').trim().slice(1))
++      if (target) n += measure(target, depth + 1)
++    }
++    open.delete(el)
++    cost.set(el, n)
++    return n
++  }
++  return measure(root, 0) <= MAX_SVG_EXPANDED
++}
++
++/** Layer 1: true when nothing in the document is active, external or abusive. */
++function passesPolicy(doc: Document): boolean {
++  for (const node of Array.from(doc.childNodes)) if (node.nodeType === 7 && /^xml-stylesheet$/i.test(node.nodeName)) return false
++  const root = doc.documentElement
++  const elements = [root, ...Array.from(root.getElementsByTagName('*'))]
++  if (elements.length > MAX_SVG_ELEMENTS) return false
++
++  for (const el of elements) {
++    const name = el.localName.toLowerCase()
++    if (el.namespaceURI === XHTML_NS || ACTIVE_ELEMENTS.has(name)) return false
++    if (ANIMATION_ELEMENTS.has(name) && /href|^\s*on/i.test(el.getAttribute('attributeName') ?? '')) return false
++    if (name === 'style' && !isSafeCss(el.textContent ?? '')) return false
++
++    for (const attr of Array.from(el.attributes)) {
++      if (attr.namespaceURI === XMLNS_NS) continue
++      const key = attr.localName.toLowerCase()
++      if (key.startsWith('on')) return false // event handlers, in any namespace
++      if (key === 'base' && attr.namespaceURI === XML_NS) return false
++      if (key === 'href' || key === 'src') {
++        const raster = (name === 'image' || name === 'feimage') && RASTER_DATA.test(attr.value)
++        if (attr.value.trim() && !INTERNAL_REF.test(attr.value) && !raster) return false
++        continue
++      }
++      // editor notes in other namespaces (inkscape:…, sodipodi:…) are dropped by the rebuild; descriptive text is not CSS
++      if ((attr.namespaceURI && attr.namespaceURI !== XML_NS && attr.namespaceURI !== XLINK_NS) || key === 'aria-label' || key.startsWith('data-')) continue
++      if (!isSafeCss(attr.value) || /(?:java|vb)script:|data:text\/html/i.test(attr.value.replace(/[\u0000- ]+/g, ''))) return false
++    }
++  }
++  return referencesAreBounded(root, elements)
++}
++
++/** Layer 2a: removes what is harmless but does not belong in a logo (editor data, animation), and unwraps links. */
++function simplify(root: Element) {
++  for (const el of Array.from(root.getElementsByTagName('*'))) {
++    const name = el.localName.toLowerCase()
++    if (el.namespaceURI !== SVG_NS || name === 'metadata' || ANIMATION_ELEMENTS.has(name)) el.remove()
++  }
++  for (const link of Array.from(root.getElementsByTagName('*')).filter((el) => el.localName === 'a')) {
++    const group = root.ownerDocument.createElementNS(SVG_NS, 'g')
++    for (const attr of Array.from(link.attributes)) if (!attr.namespaceURI && attr.name !== 'href') group.setAttribute(attr.name, attr.value)
++    group.append(...Array.from(link.childNodes))
++    link.replaceWith(group)
++  }
++}
++
++export async function sanitizeSvg(text: string): Promise<SvgResult> {
++  const unsafe: SvgResult = { ok: false, reason: 'unsafe' }
++  const broken: SvgResult = { ok: false, reason: 'broken' }
++  // before parsing: no entity definitions and no internal DTD subset
++  if (/<!ENTITY/i.test(text) || /<!DOCTYPE[^>]*\[/i.test(text)) return unsafe
++  try {
++    const doc = parse(text)
++    if (!doc) return broken
++    if (!passesPolicy(doc)) return unsafe
++
++    const root = doc.documentElement
++    simplify(root)
++    const { default: createDOMPurify } = await import('dompurify')
++    const purify = createDOMPurify(window)
++    if (!purify.isSupported) return broken // never store a file that could not be cleaned
++    purify.sanitize(root, {
++      IN_PLACE: true,
++      USE_PROFILES: { svg: true, svgFilters: true },
++      ADD_TAGS: ['use'], // references are limited to this file by the policy above
++      SANITIZE_DOM: false, // ids such as "title" are normal in artwork and url(#…) needs them
++    })
++
++    const svg = new XMLSerializer().serializeToString(root)
++    // the result must still be a well-formed SVG that passes the same policy
++    const again = parse(svg)
++    if (!again) return broken
++    return passesPolicy(again) ? { ok: true, svg } : unsafe
++  } catch {
++    return broken
++  }
++}
+diff --git a/src/brand/theme.ts b/src/brand/theme.ts
+index dc6aa93..fc4da32 100644
+--- a/src/brand/theme.ts
++++ b/src/brand/theme.ts
+@@ -1,5 +1,5 @@
+ /** Turns a brand into CSS variables (see src/index.css) plus the page title and icon. */
+-import { isWeakFill, mix, onColor, readableOn, SURFACE } from './color'
++import { fillFor, isWeakFill, mix, onColor, readableOn, SURFACE, TEXT_SURFACE } from './color'
+ import { DEFAULT_BRAND } from './defaults'
+ import type { BrandConfig } from './types'
+ 
+@@ -7,11 +7,13 @@ export function themeVars(b: BrandConfig): Record<string, string> {
+   const soft = mix(b.primary, '#FFFFFF', 0.84)
+   return {
+     '--brand-primary': b.primary,
+-    '--brand-primary-ink': readableOn(b.primary, SURFACE, 4),
++    '--brand-primary-fill': fillFor(b.primary),
++    '--brand-primary-ink': readableOn(b.primary, TEXT_SURFACE, 4.75),
+     '--brand-primary-deep': readableOn(b.primary, soft, 5),
+     '--brand-primary-soft': soft,
+     '--brand-on-primary': onColor(b.primary),
+     '--brand-secondary': b.secondary,
++    '--brand-secondary-fill': fillFor(b.secondary),
+     '--brand-on-secondary': onColor(b.secondary),
+     '--brand-primary-edge': readableOn(b.primary, SURFACE, 3),
+     '--brand-secondary-edge': readableOn(b.secondary, SURFACE, 3),
+diff --git a/src/components/BottomNav.tsx b/src/components/BottomNav.tsx
+index 35ab9ec..2483784 100644
+--- a/src/components/BottomNav.tsx
++++ b/src/components/BottomNav.tsx
+@@ -41,7 +41,7 @@ export function BottomNav() {
+                     >
+                       <Zap className="size-[26px]" fill="currentColor" strokeWidth={1.5} />
+                     </motion.span>
+-                    <span className="text-center text-[9.5px] font-extrabold uppercase leading-[1.05] tracking-wide text-primary-ink max-[359px]:text-[8.5px] max-[359px]:tracking-normal">
++                    <span className="text-center text-[10.5px] font-extrabold uppercase leading-[1.05] tracking-wide text-primary-ink max-[359px]:text-[9px] max-[359px]:tracking-normal">
+                       {t(key)
+                         .split(' ')
+                         .map((w) => (
+@@ -69,14 +69,14 @@ export function BottomNav() {
+                           animate={{ scale: 1 }}
+                           data-testid="nav-cart-badge"
+                           aria-label={`${count}`}
+-                          className="absolute -right-2.5 -top-2 grid min-w-[17px] place-items-center rounded-full bg-primary px-1 text-[10px] font-extrabold leading-[17px] text-on-primary"
++                          className="absolute -right-2.5 -top-2 grid min-w-[17px] place-items-center rounded-full bg-primary px-1 text-[11px] font-extrabold leading-[17px] text-on-primary"
+                         >
+                           {count}
+                         </motion.span>
+                       )}
+                     </span>
+                     <span
+-                      className={`relative text-[9.5px] font-bold uppercase leading-none tracking-wide max-[359px]:text-[8.5px] max-[359px]:tracking-normal ${isActive ? 'text-navy' : 'text-navy-soft'}`}
++                      className={`relative text-[10.5px] font-bold uppercase leading-none tracking-normal max-[359px]:text-[9px] max-[359px]:tracking-normal ${isActive ? 'text-navy' : 'text-navy-soft'}`}
+                     >
+                       {t(key)}
+                     </span>
+diff --git a/src/components/BottomSheet.tsx b/src/components/BottomSheet.tsx
+index 63796d6..1c5602b 100644
+--- a/src/components/BottomSheet.tsx
++++ b/src/components/BottomSheet.tsx
+@@ -64,7 +64,7 @@ export function BottomSheet({ open, onClose, title, children, footer, headerActi
+               <h2 className="text-xl">{title}</h2>
+               <div className="flex items-center gap-2">
+                 {headerAction}
+-                <button type="button" onClick={onClose} aria-label={t('common.close')} className="grid size-9 place-items-center rounded-full bg-navy/[0.06]">
++                <button type="button" onClick={onClose} aria-label={t('common.close')} className="hit grid size-9 place-items-center rounded-full bg-navy/[0.06]">
+                   <X className="size-4" />
+                 </button>
+               </div>
+diff --git a/src/components/ContactFields.tsx b/src/components/ContactFields.tsx
+index a1d811f..f4e996b 100644
+--- a/src/components/ContactFields.tsx
++++ b/src/components/ContactFields.tsx
+@@ -13,7 +13,7 @@ interface Props {
+   hideAddress?: boolean
+ }
+ 
+-const base = 'w-full rounded-2xl glass-field px-4 py-3.5 text-[16px] outline-none transition placeholder:text-stone/80 focus:ring-2'
++const base = 'w-full rounded-2xl glass-field px-4 py-3.5 text-[16px] outline-none transition placeholder:text-stone focus:ring-2'
+ 
+ function Field({ id, label, optional, error, hint, children }: { id: string; label: string; optional?: boolean; error?: string; hint?: ReactNode; children: ReactNode }) {
+   return (
+diff --git a/src/components/FilterSheet.tsx b/src/components/FilterSheet.tsx
+index b0a46a3..3cc4b92 100644
+--- a/src/components/FilterSheet.tsx
++++ b/src/components/FilterSheet.tsx
+@@ -107,7 +107,7 @@ export function FilterSheet({ open, onClose, draft, setDraft, onApply, resultCou
+                 aria-pressed={on}
+                 title={c.name}
+                 onClick={() => setDraft({ ...draft, colors: toggle(draft.colors, c.name) })}
+-                className={`grid size-10 place-items-center rounded-full border border-navy/15 transition active:scale-90 ${on ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#fbfaf7]' : ''}`}
++                className={`hit grid size-10 place-items-center rounded-full border border-navy/15 transition active:scale-90 ${on ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#fbfaf7]' : ''}`}
+                 style={{ background: c.hex }}
+               >
+                 {on && <Check className="size-4" strokeWidth={3} style={{ color: isLight(c.hex) ? '#172B3A' : '#fff' }} />}
+diff --git a/src/components/Gallery.tsx b/src/components/Gallery.tsx
+index b367c10..a88aae3 100644
+--- a/src/components/Gallery.tsx
++++ b/src/components/Gallery.tsx
+@@ -47,7 +47,7 @@ export function Gallery({ productId, name, images, sample = true }: Props) {
+             </button>
+           ))}
+         </div>
+-        {sample && <span className="glass-chip pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wider text-navy-soft">{t('common.sample')}</span>}
++        {sample && <span className="glass-chip pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wider text-navy">{t('common.sample')}</span>}
+         <span data-testid="gallery-counter" className="glass-chip pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-bold tabular-nums">
+           <Expand className="size-3" aria-hidden />
+           {index + 1}/{COUNT}
+@@ -124,7 +124,7 @@ function Lightbox({ open, onClose, index, setIndex, count: COUNT, productId, ima
+             <span data-testid="lightbox-counter" className="text-sm font-bold tabular-nums">
+               {index + 1}/{COUNT}
+             </span>
+-            <button type="button" onClick={onClose} aria-label={t('gallery.close')} className="grid size-10 place-items-center rounded-full bg-white/15">
++            <button type="button" onClick={onClose} aria-label={t('gallery.close')} className="hit grid size-10 place-items-center rounded-full bg-white/15">
+               <X className="size-5" />
+             </button>
+           </div>
+diff --git a/src/components/NoticeBanner.tsx b/src/components/NoticeBanner.tsx
+index 417dbc9..468a643 100644
+--- a/src/components/NoticeBanner.tsx
++++ b/src/components/NoticeBanner.tsx
+@@ -15,7 +15,7 @@ export function NoBackendNotice() {
+         <div data-testid="auth-notice" role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl bg-primary-soft px-3.5 py-3 text-[13px] font-semibold leading-snug text-primary-deep">
+           <p className="min-w-0 flex-1">{auth === 'not_in_telegram' ? t('err.not_in_telegram') : t('err.auth')}</p>
+           {auth === 'failed' && (
+-            <button type="button" onClick={() => void signIn()} className="rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
++            <button type="button" onClick={() => void signIn()} className="min-h-11 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
+               {t('boot.retry')}
+             </button>
+           )}
+@@ -34,7 +34,7 @@ export function NoBackendNotice() {
+ 
+ export function DraftBadge({ className = '' }: { className?: string }) {
+   return (
+-    <span data-testid="draft-badge" className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#fbeedd]/75 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#8a5217] ${className}`}>
++    <span data-testid="draft-badge" className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#fbeedd]/75 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#76430c] ${className}`}>
+       <CloudOff className="size-3" />
+       {t('order.draftBadge')}
+     </span>
+diff --git a/src/components/OutfitCard.tsx b/src/components/OutfitCard.tsx
+index 9caa4a9..dbb6b09 100644
+--- a/src/components/OutfitCard.tsx
++++ b/src/components/OutfitCard.tsx
+@@ -20,7 +20,7 @@ export function OutfitCard({ outfit }: { outfit: Outfit }) {
+         <h3 className="text-[17px]">{outfit.title}</h3>
+         <p className="mt-0.5 text-[12px] text-navy-soft">{outfit.note}</p>
+         <p className="mt-2.5">
+-          <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-stone">{t('outfit.total')}</span>
++          <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone">{t('outfit.total')}</span>
+           <span className="block whitespace-nowrap text-[16px] font-extrabold tabular-nums">{formatUZS(outfitTotal(outfit))}</span>
+         </p>
+       </div>
+diff --git a/src/components/PhotoCredits.tsx b/src/components/PhotoCredits.tsx
+index 3844359..3f87351 100644
+--- a/src/components/PhotoCredits.tsx
++++ b/src/components/PhotoCredits.tsx
+@@ -5,15 +5,15 @@ import { allPhotos } from '../data/photos'
+ export function PhotoCredits() {
+   const authors = new Map(allPhotos().map((p) => [p.author, p.page]))
+   return (
+-    <details data-testid="photo-credits" className="glass-card mx-4 mt-4 rounded-2xl px-4 py-3 text-[13px] text-navy-soft">
+-      <summary className="flex min-h-7 cursor-pointer items-center gap-3 font-semibold">
++    <details data-testid="photo-credits" className="glass-card mx-4 mt-4 rounded-2xl px-4 py-1 text-[13px] text-navy-soft">
++      <summary className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
+         <Camera className="size-5 text-primary-ink" />
+         Rasmlar manbasi
+       </summary>
+-      <p className="mt-2 text-[12px]">Namuna suratlar Unsplash'dan (Unsplash License). Ular haqiqiy do'kon mahsulotlari emas.</p>
+-      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
++      <p className="mt-1 text-[12px]">Namuna suratlar Unsplash'dan (Unsplash License). Ular haqiqiy do'kon mahsulotlari emas.</p>
++      <p className="mb-2 mt-1 flex flex-wrap gap-x-3">
+         {[...authors].map(([author, page]) => (
+-          <a key={author} href={page} target="_blank" rel="noreferrer" className="underline underline-offset-2">
++          <a key={author} href={page} target="_blank" rel="noreferrer" className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-2">
+             {author}
+           </a>
+         ))}
+diff --git a/src/components/PickupStatus.tsx b/src/components/PickupStatus.tsx
+index e0232b4..4abcd8f 100644
+--- a/src/components/PickupStatus.tsx
++++ b/src/components/PickupStatus.tsx
+@@ -3,7 +3,7 @@ import { STATUS_LABEL, STEPS, type PickupStatus } from '../lib/pickup'
+ import { t } from '../i18n'
+ 
+ const TONE: Record<PickupStatus, string> = {
+-  pending: 'bg-[#fbeedd]/75 text-[#8a5217]',
++  pending: 'bg-[#fbeedd]/75 text-[#76430c]',
+   preparing: 'bg-[#e3ecf4]/75 text-[#1f3f5a]',
+   ready_for_pickup: 'bg-[#e8f1df]/75 text-[#2f4a1f]',
+   completed: 'bg-navy/[0.07] text-navy',
+diff --git a/src/components/ProductCard.tsx b/src/components/ProductCard.tsx
+index c88f3e6..167ca83 100644
+--- a/src/components/ProductCard.tsx
++++ b/src/components/ProductCard.tsx
+@@ -20,10 +20,10 @@ export function ProductCard({ product, grid = false }: { product: Product; grid?
+       <div className="relative aspect-[6/7] overflow-hidden rounded-[24px] glass-card">
+         <ProductImage productId={product.id} images={product.images} width={grid ? 240 : 160} height={grid ? 280 : 187} className={`size-full transition-transform duration-500 group-active:scale-105 ${out ? 'opacity-45 grayscale-[0.4]' : ''}`} />
+         <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
+-          {product.isNew && <span className="rounded-full bg-secondary px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-on-secondary">{t('common.new')}</span>}
+-          {off > 0 && <span className="rounded-full bg-primary px-2.5 py-1 text-[10px] font-extrabold text-on-primary">-{off}%</span>}
++          {product.isNew && <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-on-secondary">{t('common.new')}</span>}
++          {off > 0 && <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-extrabold text-on-primary">-{off}%</span>}
+         </div>
+-        {product.sample && <span className="glass-chip absolute bottom-2.5 left-2.5 rounded-full px-2 py-0.5 text-[9px] font-bold tracking-wider text-navy-soft">{t('common.sample')}</span>}
++        {product.sample && <span className="glass-chip absolute bottom-2.5 left-2.5 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider text-navy">{t('common.sample')}</span>}
+         {out && (
+           <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-navy/85 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-white">
+             {t('common.outOfStock')}
+@@ -31,7 +31,7 @@ export function ProductCard({ product, grid = false }: { product: Product; grid?
+         )}
+       </div>
+       <div className="mt-2.5 flex items-center justify-between gap-2">
+-        <p className="min-w-0 truncate text-[10.5px] font-bold uppercase tracking-[0.12em] text-stone">{getBrand(product.brandId)?.name}</p>
++        <p className="min-w-0 truncate text-[11px] font-bold uppercase tracking-[0.07em] text-stone">{getBrand(product.brandId)?.name}</p>
+         <span className="flex shrink-0 -space-x-1" aria-hidden>
+           {shown.map((c) => (
+             <span key={c.name} className="size-3 rounded-full border border-white ring-1 ring-navy/15" style={{ background: c.hex }} />
+@@ -41,7 +41,7 @@ export function ProductCard({ product, grid = false }: { product: Product; grid?
+       <p className="mt-0.5 truncate text-[14.5px] font-semibold leading-tight">{product.name}</p>
+       <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+         <span className="whitespace-nowrap text-[14.5px] font-extrabold text-navy">{formatUZS(product.price)}</span>
+-        {product.oldPrice && <span className="whitespace-nowrap text-[11px] text-stone line-through">{formatUZS(product.oldPrice)}</span>}
++        {product.oldPrice && <span className="whitespace-nowrap text-[12px] text-stone line-through">{formatUZS(product.oldPrice)}</span>}
+       </p>
+       {low && <p className="mt-0.5 text-[11.5px] font-bold text-danger-deep">{t('product.lowStock', { n: product.stock })}</p>}
+     </Link>
+diff --git a/src/components/QtyStepper.tsx b/src/components/QtyStepper.tsx
+index fe95d95..913f08a 100644
+--- a/src/components/QtyStepper.tsx
++++ b/src/components/QtyStepper.tsx
+@@ -19,7 +19,7 @@ export function QtyStepper({ value, min = 1, max, onChange, compact = false, lab
+         aria-label={t('qty.down')}
+         disabled={value <= min}
+         onClick={() => onChange(Math.max(min, value - 1))}
+-        className={`${size} grid place-items-center rounded-full bg-navy/[0.06] transition active:scale-90 disabled:opacity-35`}
++        className={`hit ${size} grid place-items-center rounded-full bg-navy/[0.06] transition active:scale-90 disabled:opacity-35`}
+       >
+         <Minus className="size-4" />
+       </button>
+@@ -31,7 +31,7 @@ export function QtyStepper({ value, min = 1, max, onChange, compact = false, lab
+         aria-label={t('qty.up')}
+         disabled={value >= max}
+         onClick={() => onChange(Math.min(max, value + 1))}
+-        className={`${size} grid place-items-center rounded-full bg-secondary text-on-secondary transition active:scale-90 disabled:opacity-35`}
++        className={`hit ${size} grid place-items-center rounded-full bg-secondary text-on-secondary transition active:scale-90 disabled:opacity-35`}
+       >
+         <Plus className="size-4" />
+       </button>
+diff --git a/src/components/Totals.tsx b/src/components/Totals.tsx
+index 9ea81a5..0cd3728 100644
+--- a/src/components/Totals.tsx
++++ b/src/components/Totals.tsx
+@@ -18,7 +18,7 @@ export function Totals({ subtotal, count, config = getDeliveryConfig() }: { subt
+       </div>
+       <div className="mt-2 flex items-baseline justify-between gap-3 text-[14px] text-navy-soft">
+         <span>{t('totals.delivery')}</span>
+-        <span data-testid="delivery-fee" className={`text-right font-semibold ${tot.deliveryPending ? 'text-[#b5651d]' : tot.deliveryFree ? 'text-[#4f6a3c]' : ''} tabular-nums`}>
++        <span data-testid="delivery-fee" className={`text-right font-semibold ${tot.deliveryPending ? 'text-[#844509]' : tot.deliveryFree ? 'text-[#38502a]' : ''} tabular-nums`}>
+           {tot.deliveryPending ? t('totals.deliveryPending') : tot.deliveryFree ? t('totals.deliveryFree') : formatUZS(tot.deliveryFee ?? 0)}
+         </span>
+       </div>
+diff --git a/src/components/ui.tsx b/src/components/ui.tsx
+index b97fe93..f87410c 100644
+--- a/src/components/ui.tsx
++++ b/src/components/ui.tsx
+@@ -18,7 +18,7 @@ export function PageHeader({ title, right }: { title: string; right?: ReactNode
+           type="button"
+           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+           aria-label={t('common.back')}
+-          className="glass grid size-10 place-items-center rounded-full"
++          className="hit glass grid size-10 place-items-center rounded-full"
+         >
+           <ChevronLeft className="size-5" />
+         </button>
+@@ -38,7 +38,7 @@ export function Section({ title, sub, to, children }: { title: string; sub?: str
+           {sub && <p className="mt-0.5 text-[13px] text-navy-soft">{sub}</p>}
+         </div>
+         {to && (
+-          <Link to={to} className="flex shrink-0 items-center gap-0.5 text-[13px] font-semibold text-primary-ink">
++          <Link to={to} className="hit flex shrink-0 items-center gap-0.5 text-[13px] font-semibold text-primary-ink">
+             {t('common.all')}
+             <ChevronRight className="size-4" />
+           </Link>
+diff --git a/src/index.css b/src/index.css
+index 21bf3c1..b99f1d7 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -9,7 +9,7 @@
+   --color-beige: #d9bfa3;
+   --color-beige-soft: #efe4d6;
+   --color-mist: #e6e3dc;
+-  --color-stone: #5f6a73; /* darker than before: muted text now sits on translucent surfaces */
++  --color-stone: #444e57; /* muted text: still 4.5:1 where the page gradient is darkest */
+   /* errors and destructive actions keep their own red, whatever the brand colour is */
+   --color-danger: #bf3a48;
+   --color-danger-deep: #9b2c38;
+@@ -18,14 +18,15 @@
+   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+ }
+ 
+-/* Brand colours: set at runtime by src/brand/theme.ts, the :root values below are the defaults. */
++/* Brand colours: set at runtime by src/brand/theme.ts, the :root values below are the defaults.
++   "primary"/"secondary" utilities use the readable fill; the raw brand colour tints the backdrop and glows. */
+ @theme inline {
+-  --color-primary: var(--brand-primary);
++  --color-primary: var(--brand-primary-fill);
+   --color-primary-ink: var(--brand-primary-ink);
+   --color-primary-deep: var(--brand-primary-deep);
+   --color-primary-soft: var(--brand-primary-soft);
+   --color-on-primary: var(--brand-on-primary);
+-  --color-secondary: var(--brand-secondary);
++  --color-secondary: var(--brand-secondary-fill);
+   --color-on-secondary: var(--brand-on-secondary);
+ }
+ 
+@@ -35,11 +36,13 @@
+   --app-height: var(--tg-viewport-stable-height, 100dvh);
+ 
+   --brand-primary: #d94b59;
+-  --brand-primary-ink: #c34350;
+-  --brand-primary-deep: #a83a45;
++  --brand-primary-fill: #c34450;
++  --brand-primary-ink: #8d313a;
++  --brand-primary-deep: #a33843;
+   --brand-primary-soft: #f9e2e4;
+   --brand-on-primary: #ffffff;
+   --brand-secondary: #172b3a;
++  --brand-secondary-fill: #172b3a;
+   --brand-on-secondary: #ffffff;
+   --brand-name: #f9b928;
+ 
+@@ -99,6 +102,8 @@
+ 
+   p, dd, summary { overflow-wrap: break-word; }
+ 
++  input::placeholder, textarea::placeholder { color: var(--color-stone); opacity: 1; }
++
+   :focus-visible {
+     outline: 2.5px solid var(--brand-primary-ink);
+     outline-offset: 2px;
+@@ -183,10 +188,22 @@
+     box-shadow: var(--glass-light);
+   }
+ 
+-  /* filled buttons get the same light reflex as the glass */
++  /* a small control or text link keeps its look but takes touches on an area of at least 44px */
++  .hit { position: relative; }
++  .hit::after {
++    content: "";
++    position: absolute;
++    left: 50%;
++    top: 50%;
++    width: max(100%, 44px);
++    height: max(100%, 44px);
++    transform: translate(-50%, -50%);
++  }
++
++  /* filled buttons get the same light reflex as the glass, faint enough to keep their text readable */
+   :where(button, a).bg-primary,
+   :where(button, a).bg-secondary {
+-    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 52%);
++    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 42%);
+     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 22px -12px rgb(23 43 58 / 0.55);
+   }
+   :where(button, a).bg-primary { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 22px -9px color-mix(in srgb, var(--brand-primary) 75%, transparent); }
+diff --git a/src/pages/Cart.tsx b/src/pages/Cart.tsx
+index 0da234b..d08ee77 100644
+--- a/src/pages/Cart.tsx
++++ b/src/pages/Cart.tsx
+@@ -74,7 +74,7 @@ export function Cart() {
+                   <Link to={`/mahsulot/${p.id}`} className="min-w-0 truncate text-[15.5px] font-semibold leading-tight">
+                     {p.name}
+                   </Link>
+-                  <button type="button" data-testid="remove-line" onClick={() => remove(key)} aria-label={`${t('cart.remove')}: ${p.name}`} className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-stone active:bg-navy/[0.06]">
++                  <button type="button" data-testid="remove-line" onClick={() => remove(key)} aria-label={`${t('cart.remove')}: ${p.name}`} className="hit -mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-stone active:bg-navy/[0.06]">
+                     <Trash2 className="size-[17px]" />
+                   </button>
+                 </div>
+@@ -83,7 +83,7 @@ export function Cart() {
+                     {l.color} · {t('common.size')} {l.size}
+                   </span>
+                   {canChange && (
+-                    <button type="button" data-testid="change-variant" onClick={() => openEdit(key)} className="inline-flex items-center gap-1 rounded-full bg-navy/[0.06] px-2 py-0.5 text-[11.5px] font-bold text-navy">
++                    <button type="button" data-testid="change-variant" onClick={() => openEdit(key)} className="hit inline-flex items-center gap-1 rounded-full bg-navy/[0.06] px-2.5 py-1 text-[11.5px] font-bold text-navy">
+                       <SlidersHorizontal className="size-3" />
+                       {t('cart.change')}
+                     </button>
+@@ -104,14 +104,14 @@ export function Cart() {
+       <div className="mx-4 mt-5">
+         <Totals subtotal={subtotal} count={count} />
+       </div>
+-      <Link to="/katalog" className="mx-4 mt-4 inline-block text-[14px] font-bold text-primary-ink">
++      <Link to="/katalog" className="mx-4 mt-2 inline-flex min-h-11 items-center text-[14px] font-bold text-primary-ink">
+         {t('cart.toCatalog')}
+       </Link>
+ 
+       <DockPanel>
+         <div className="glass-nav flex items-center gap-3 rounded-[28px] p-2.5 pl-4">
+           <div className="min-w-0 flex-1 leading-tight">
+-            <p className="text-[10.5px] font-bold uppercase tracking-wider text-stone">{total.deliveryPending ? t('totals.totalNoDelivery') : t('totals.total')}</p>
++            <p className="text-[11px] font-bold uppercase tracking-wider text-stone">{total.deliveryPending ? t('totals.totalNoDelivery') : t('totals.total')}</p>
+             <p data-testid="panel-total" className="truncate text-[17px] font-extrabold tabular-nums">
+               {formatUZS(total.total)}
+             </p>
+@@ -159,7 +159,7 @@ export function Cart() {
+                   aria-label={c.name}
+                   aria-pressed={color === c.name}
+                   onClick={() => setColor(c.name)}
+-                  className={`size-10 rounded-full border border-navy/15 ${color === c.name ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
++                  className={`hit size-10 rounded-full border border-navy/15 ${color === c.name ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
+                   style={{ background: c.hex }}
+                 />
+               ))}
+@@ -176,7 +176,7 @@ export function Cart() {
+                   aria-checked={size === s}
+                   disabled={Boolean(editLine) && variantQty(editProduct, s, color) < (editLine?.qty ?? 1) && !(s === editLine?.size && color === editLine?.color)}
+                   onClick={() => setSize(s)}
+-                  className={`min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold disabled:line-through disabled:opacity-35 ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'}`}
++                  className={`min-h-11 min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold disabled:line-through disabled:opacity-35 ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'}`}
+                 >
+                   {s}
+                 </button>
+diff --git a/src/pages/Catalog.tsx b/src/pages/Catalog.tsx
+index 9bc2aae..fc3cf82 100644
+--- a/src/pages/Catalog.tsx
++++ b/src/pages/Catalog.tsx
+@@ -61,7 +61,7 @@ export function Catalog() {
+             className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-stone"
+           />
+           {state.q && (
+-            <button type="button" aria-label={t('filter.clear')} onClick={() => commit({ ...state, q: '' })} className="grid size-6 place-items-center rounded-full bg-navy/10">
++            <button type="button" aria-label={t('filter.clear')} onClick={() => commit({ ...state, q: '' })} className="hit grid size-6 place-items-center rounded-full bg-navy/10">
+               <X className="size-3.5" />
+             </button>
+           )}
+@@ -75,7 +75,7 @@ export function Catalog() {
+             type="button"
+             onClick={() => commit({ ...state, cat: c.id })}
+             aria-pressed={state.cat === c.id}
+-            className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ${state.cat === c.id ? 'bg-secondary text-on-secondary' : 'glass-pill'}`}
++            className={`min-h-11 shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ${state.cat === c.id ? 'bg-secondary text-on-secondary' : 'glass-pill'}`}
+           >
+             {c.name}
+           </button>
+@@ -89,7 +89,7 @@ export function Catalog() {
+             setDraft(state)
+             setSheet('filter')
+           }}
+-          className="glass-pill relative flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold"
++          className="glass-pill relative flex min-h-11 items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold"
+         >
+           <SlidersHorizontal className="size-4" />
+           {t('catalog.filter')}
+@@ -99,7 +99,7 @@ export function Catalog() {
+             </span>
+           )}
+         </button>
+-        <button type="button" onClick={() => setSheet('sort')} className="glass-pill flex min-w-0 items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold">
++        <button type="button" onClick={() => setSheet('sort')} className="glass-pill flex min-h-11 min-w-0 items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold">
+           <ArrowUpDown className="size-4 shrink-0" />
+           <span className="truncate">{t(`sort.${state.sort}` as Key)}</span>
+         </button>
+@@ -108,12 +108,12 @@ export function Catalog() {
+       {chips.length > 0 && (
+         <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto px-4" aria-label={t('filter.title')}>
+           {chips.map((c) => (
+-            <button key={c.key} type="button" onClick={c.clear} aria-label={`${c.label} ×`} className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary-soft/75 py-1.5 pl-3 pr-2 text-[12px] font-bold text-primary-ink">
++            <button key={c.key} type="button" onClick={c.clear} aria-label={`${c.label} ×`} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary-soft/75 py-1.5 pl-3 pr-2 text-[12px] font-bold text-primary-ink">
+               {c.label}
+               <X className="size-3.5" />
+             </button>
+           ))}
+-          <button type="button" onClick={clearAll} className="shrink-0 px-1 text-[12px] font-bold text-navy-soft underline">
++          <button type="button" onClick={clearAll} className="hit shrink-0 px-1 text-[12px] font-bold text-navy-soft underline">
+             {t('catalog.clearAll')}
+           </button>
+         </div>
+diff --git a/src/pages/Checkout.tsx b/src/pages/Checkout.tsx
+index c80ade9..013bfd3 100644
+--- a/src/pages/Checkout.tsx
++++ b/src/pages/Checkout.tsx
+@@ -88,7 +88,7 @@ export function Checkout() {
+             )
+           })}
+         </ul>
+-        <Link to="/savatcha" className="mt-2 inline-block text-[13px] font-bold text-primary-ink">
++        <Link to="/savatcha" className="mt-1 inline-flex min-h-11 items-center text-[13px] font-bold text-primary-ink">
+           {t('checkout.backToCart')}
+         </Link>
+ 
+diff --git a/src/pages/Home.tsx b/src/pages/Home.tsx
+index 42b2876..8095c6a 100644
+--- a/src/pages/Home.tsx
++++ b/src/pages/Home.tsx
+@@ -37,10 +37,10 @@ export function Home() {
+       >
+         <Logo className="h-10" />
+         <div className="flex shrink-0 gap-2">
+-          <button type="button" aria-label={t('home.search')} onClick={() => navigate('/katalog?focus=1')} className="glass grid size-10 place-items-center rounded-full">
++          <button type="button" aria-label={t('home.search')} onClick={() => navigate('/katalog?focus=1')} className="hit glass grid size-10 place-items-center rounded-full">
+             <Search className="size-[19px]" />
+           </button>
+-          <button type="button" aria-label={t('home.notifications')} onClick={() => setSheet(true)} className="glass grid size-10 place-items-center rounded-full">
++          <button type="button" aria-label={t('home.notifications')} onClick={() => setSheet(true)} className="hit glass grid size-10 place-items-center rounded-full">
+             <Bell className="size-[19px]" />
+           </button>
+         </div>
+diff --git a/src/pages/OrderView.tsx b/src/pages/OrderView.tsx
+index e559ee4..1ba059e 100644
+--- a/src/pages/OrderView.tsx
++++ b/src/pages/OrderView.tsx
+@@ -191,14 +191,14 @@ export function OrderView() {
+           <Link to="/katalog" className={primaryBtn}>
+             {t('order.toCatalog')}
+           </Link>
+-          <Link to="/profil" className="text-[14px] font-bold text-primary-ink">
++          <Link to="/profil" className="inline-flex min-h-11 items-center text-[14px] font-bold text-primary-ink">
+             {t('order.toProfile')}
+           </Link>
+         </div>
+ 
+         <div className="pt-2">
+           {isServer ? null : !asking ? (
+-            <button type="button" data-testid="delete-draft" onClick={() => setAsking(true)} className="text-[13.5px] font-bold text-stone underline underline-offset-4">
++            <button type="button" data-testid="delete-draft" onClick={() => setAsking(true)} className="inline-flex min-h-11 items-center text-[13.5px] font-bold text-stone underline underline-offset-4">
+               {t('order.delete')}
+             </button>
+           ) : (
+@@ -216,7 +216,7 @@ export function OrderView() {
+                 >
+                   {t('order.deleteYes')}
+                 </button>
+-                <button type="button" onClick={() => setAsking(false)} className="rounded-full bg-navy/[0.07] px-4 py-2.5 text-[13.5px] font-bold">
++                <button type="button" onClick={() => setAsking(false)} className="min-h-11 rounded-full bg-navy/[0.07] px-4 py-2.5 text-[13.5px] font-bold">
+                   {t('order.deleteNo')}
+                 </button>
+               </div>
+diff --git a/src/pages/PickupOrderView.tsx b/src/pages/PickupOrderView.tsx
+index 364d479..8ae8ab5 100644
+--- a/src/pages/PickupOrderView.tsx
++++ b/src/pages/PickupOrderView.tsx
+@@ -129,7 +129,7 @@ export function PickupOrderView() {
+           <div role="alert" data-testid="pickup-load-error" className="mx-4 mt-6 rounded-2xl bg-danger-soft px-4 py-4 text-sm font-semibold text-danger-deep">
+             <p>{t('pickup.loadFailed')}</p>
+             {err && <p className="mt-1 font-medium">{err}</p>}
+-            <button type="button" onClick={() => void fetchOne()} className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
++            <button type="button" onClick={() => void fetchOne()} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
+               <RefreshCw className="size-4" />
+               {t('pickup.retry')}
+             </button>
+@@ -169,16 +169,16 @@ export function PickupOrderView() {
+         {/* the code exists in the data only while ready_for_pickup */}
+         {o.pickupCode && (
+           <section data-testid="pickup-code-card" className="rounded-[28px] bg-secondary p-5 text-center text-on-secondary">
+-            <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] opacity-70">{t('pickup.codeTitle')}</p>
++            <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] opacity-90">{t('pickup.codeTitle')}</p>
+             <p data-testid="pickup-code" aria-label={t('pickup.codeTitle')} className="mt-2 select-all text-[38px] font-extrabold tracking-[0.22em] tabular-nums">
+               {o.pickupCode}
+             </p>
+-            <p className="mt-1 text-[12.5px] opacity-75">{t('pickup.codeWarn')}</p>
+-            <button type="button" data-testid="pickup-code-copy" onClick={() => void copy(o.pickupCode!)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-[13px] font-bold">
++            <p className="mt-1 text-[12.5px] opacity-90">{t('pickup.codeWarn')}</p>
++            <button type="button" data-testid="pickup-code-copy" onClick={() => void copy(o.pickupCode!)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-[13px] font-bold">
+               <Copy className="size-4" />
+               {t('pickup.codeCopy')}
+             </button>
+-            {o.readyExpiresAt && <p className="mt-3 text-[12.5px] opacity-75">{t('pickup.readyUntil', { time: when(o.readyExpiresAt) })}</p>}
++            {o.readyExpiresAt && <p className="mt-3 text-[12.5px] opacity-90">{t('pickup.readyUntil', { time: when(o.readyExpiresAt) })}</p>}
+           </section>
+         )}
+ 
+@@ -239,7 +239,7 @@ export function PickupOrderView() {
+             )}
+           </div>
+         )}
+-        <Link to="/profil" className="block text-center text-[13px] font-bold text-primary-ink">{t('order.toProfile')}</Link>
++        <Link to="/profil" className="flex min-h-11 items-center justify-center text-[13px] font-bold text-primary-ink">{t('order.toProfile')}</Link>
+       </div>
+     </div>
+   )
+diff --git a/src/pages/Product.tsx b/src/pages/Product.tsx
+index 0b23e32..6e066d9 100644
+--- a/src/pages/Product.tsx
++++ b/src/pages/Product.tsx
+@@ -21,10 +21,10 @@ import { t } from '../i18n'
+ export function CartLink() {
+   const { count } = useCart()
+   return (
+-    <Link to="/savatcha" aria-label={t('nav.cart')} data-testid="header-cart" className="glass relative grid size-10 place-items-center rounded-full">
++    <Link to="/savatcha" aria-label={t('nav.cart')} data-testid="header-cart" className="hit glass relative grid size-10 place-items-center rounded-full">
+       <ShoppingBag className="size-[19px]" />
+       {count > 0 && (
+-        <span data-testid="header-cart-badge" className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-extrabold leading-[18px] text-on-primary">
++        <span data-testid="header-cart-badge" className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-extrabold leading-[18px] text-on-primary">
+           {count}
+         </span>
+       )}
+@@ -149,7 +149,7 @@ export function Product() {
+             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone">{kindLabel}</p>
+             <h1 className="mt-1 text-[27px]">{product.name}</h1>
+           </div>
+-          {product.isNew && <span className="mt-1 shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-on-secondary">{t('common.new')}</span>}
++          {product.isNew && <span className="mt-1 shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-on-secondary">{t('common.new')}</span>}
+         </div>
+ 
+         <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+@@ -158,7 +158,7 @@ export function Product() {
+           {off > 0 && <span className="rounded-full bg-primary px-2.5 py-0.5 text-[12px] font-extrabold text-on-primary">-{off}%</span>}
+         </p>
+ 
+-        <p data-testid="stock-status" className={`mt-2 flex items-center gap-2 text-[13px] font-bold ${out ? 'text-danger-deep' : low ? 'text-[#b5651d]' : 'text-[#4f6a3c]'}`}>
++        <p data-testid="stock-status" className={`mt-2 flex items-center gap-2 text-[13px] font-bold ${out ? 'text-danger-deep' : low ? 'text-[#844509]' : 'text-[#38502a]'}`}>
+           <span className={`size-2 rounded-full ${out ? 'bg-danger' : low ? 'bg-[#e0922f]' : 'bg-[#6f9a52]'}`} />
+           {out ? t('common.outOfStock') : low ? t('product.lowStock', { n: avail }) : `${t('common.inStock')}: ${avail} ${t('common.pcs')}`}
+         </p>
+@@ -179,7 +179,7 @@ export function Product() {
+                   // the chosen size may not exist in the new colour
+                   if (size && variantQty(product, size, c.name) <= 0) setSize(null)
+                 }}
+-                className={`size-10 rounded-full border border-navy/15 transition active:scale-90 ${colorIdx === i ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
++                className={`hit size-10 rounded-full border border-navy/15 transition active:scale-90 ${colorIdx === i ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
+                 style={{ background: c.hex }}
+               />
+             ))}
+@@ -212,7 +212,7 @@ export function Product() {
+                     setSize(s)
+                     setSizeError(false)
+                   }}
+-                  className={`min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold transition active:scale-95 ${none ? 'opacity-35 line-through' : ''} ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'} ${sizeError ? 'ring-1 ring-danger' : ''}`}
++                  className={`min-h-11 min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold transition active:scale-95 ${none ? 'opacity-35 line-through' : ''} ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'} ${sizeError ? 'ring-1 ring-danger' : ''}`}
+                 >
+                   {s}
+                 </button>
+diff --git a/src/pages/Profile.tsx b/src/pages/Profile.tsx
+index 63e005e..a5cde96 100644
+--- a/src/pages/Profile.tsx
++++ b/src/pages/Profile.tsx
+@@ -55,18 +55,18 @@ function DemoCard() {
+         <ChevronRight className="size-4 text-stone" />
+       </button>
+       {admin && (
+-        <button type="button" data-testid="admin-off" onClick={() => { setDemoAdmin(false); setAdmin(false) }} className="mt-2 w-full rounded-full px-3 py-2 text-[12.5px] font-semibold text-navy-soft">
++        <button type="button" data-testid="admin-off" onClick={() => { setDemoAdmin(false); setAdmin(false) }} className="mt-2 min-h-11 w-full rounded-full px-3 py-2 text-[12.5px] font-semibold text-navy-soft">
+           Admin rejimidan chiqish
+         </button>
+       )}
+       {confirm && <p className="mt-2 text-center text-[12px] text-navy-soft">Buyurtmalar, rasmlar va brend sozlamalari boshlang'ich holatga qaytadi.</p>}
+       {confirm ? (
+         <div className="mt-2 flex items-center gap-2">
+-          <button type="button" data-testid="demo-reset-yes" onClick={() => { resetDemo(); window.location.reload() }} className="flex-1 rounded-full bg-primary px-3 py-2.5 text-[13px] font-bold text-on-primary">Ha, tozalash</button>
+-          <button type="button" onClick={() => setConfirm(false)} className="flex-1 rounded-full glass-card px-3 py-2.5 text-[13px] font-bold">Bekor qilish</button>
++          <button type="button" data-testid="demo-reset-yes" onClick={() => { resetDemo(); window.location.reload() }} className="min-h-11 flex-1 rounded-full bg-primary px-3 py-2.5 text-[13px] font-bold text-on-primary">Ha, tozalash</button>
++          <button type="button" onClick={() => setConfirm(false)} className="min-h-11 flex-1 rounded-full glass-card px-3 py-2.5 text-[13px] font-bold">Bekor qilish</button>
+         </div>
+       ) : (
+-        <button type="button" data-testid="demo-reset" onClick={() => setConfirm(true)} className="mt-2 flex w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-[12.5px] font-semibold text-navy-soft">
++        <button type="button" data-testid="demo-reset" onClick={() => setConfirm(true)} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-[12.5px] font-semibold text-navy-soft">
+           <RotateCcw className="size-3.5" /> Demoni boshidan boshlash
+         </button>
+       )}
+@@ -115,7 +115,7 @@ export function Profile() {
+           ) : pickup.status === 'error' ? (
+             <div role="alert" data-testid="pickup-history-error" className="flex items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-4 text-sm font-semibold text-danger-deep">
+               <span>{t('order.loadFailed')}</span>
+-              <button type="button" onClick={pickup.refresh} className="rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">{t('profile.retry')}</button>
++              <button type="button" onClick={pickup.refresh} className="min-h-11 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">{t('profile.retry')}</button>
+             </div>
+           ) : pickup.status === 'loading' || pickup.status === 'idle' ? (
+             <p role="status" className="rounded-2xl glass-card px-4 py-4 text-sm text-navy-soft">{t('order.loading')}</p>
+@@ -153,7 +153,7 @@ export function Profile() {
+         ) : server && status === 'error' ? (
+           <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-4 text-sm font-semibold text-danger-deep">
+             <span>{t('order.loadFailed')}</span>
+-            <button type="button" onClick={refresh} className="rounded-full bg-danger px-4 py-2 text-[13px] font-bold text-white">{t('profile.retry')}</button>
++            <button type="button" onClick={refresh} className="min-h-11 rounded-full bg-danger px-4 py-2 text-[13px] font-bold text-white">{t('profile.retry')}</button>
+           </div>
+         ) : server && status === 'loading' ? (
+           <p role="status" className="rounded-2xl glass-card px-4 py-4 text-sm text-navy-soft">{t('order.loading')}</p>
+diff --git a/src/pages/QuickOrder.tsx b/src/pages/QuickOrder.tsx
+index 3853df6..60779d4 100644
+--- a/src/pages/QuickOrder.tsx
++++ b/src/pages/QuickOrder.tsx
+@@ -274,14 +274,14 @@ export function QuickOrder() {
+                   </div>
+                   <p className="mt-1.5 truncate px-1 text-[12.5px] font-semibold leading-tight">{p.name}</p>
+                   <p className="px-1 pb-0.5 text-[12px] font-extrabold tabular-nums">{formatUZS(p.price)}</p>
+-                  {p.sample && <p className="px-1 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#8a5217]">{t('common.sample')}</p>}
++                  {p.sample && <p className="px-1 pb-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#76430c]">{t('common.sample')}</p>}
+                 </button>
+               )
+             })}
+           </div>
+         )}
+         <p className="mt-1 text-[12px] text-stone">
+-          {t('quick.inStockOnly')} · <Link to="/katalog" className="font-bold text-primary-ink">{t('quick.toCatalog')}</Link>
++          {t('quick.inStockOnly')} · <Link to="/katalog" className="inline-flex min-h-11 items-center font-bold text-primary-ink underline underline-offset-2">{t('quick.toCatalog')}</Link>
+         </p>
+ 
+         {product && col && (
+@@ -297,7 +297,7 @@ export function QuickOrder() {
+                 </p>
+                 <p className="mt-1 text-[15px] font-extrabold tabular-nums">{formatUZS(product.price)}</p>
+                 {size && cap > 0 && (
+-                  <p data-testid="quick-stock" className="text-[12px] font-semibold text-[#4f6a3c]">
++                  <p data-testid="quick-stock" className="text-[12px] font-semibold text-[#38502a]">
+                     {t('pickup.stockLeft', { n: cap })}
+                   </p>
+                 )}
+@@ -316,7 +316,7 @@ export function QuickOrder() {
+                   aria-label={c.name}
+                   aria-pressed={col.name === c.name}
+                   onClick={() => chooseColor(c.name)}
+-                  className={`size-10 rounded-full border border-navy/15 transition active:scale-90 ${col.name === c.name ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
++                  className={`hit size-10 rounded-full border border-navy/15 transition active:scale-90 ${col.name === c.name ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
+                   style={{ background: c.hex }}
+                 />
+               ))}
+@@ -342,7 +342,7 @@ export function QuickOrder() {
+                     setPickErr(null)
+                     setQty(1)
+                   }}
+-                  className={`min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold transition active:scale-95 ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'} ${pickErr ? 'ring-1 ring-danger' : ''}`}
++                  className={`min-h-11 min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold transition active:scale-95 ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'} ${pickErr ? 'ring-1 ring-danger' : ''}`}
+                 >
+                   {s}
+                 </button>
+@@ -398,14 +398,14 @@ export function QuickOrder() {
+                     <p className="truncate text-[14.5px] font-semibold leading-tight">{p.name}</p>
+                     <p className="text-[12.5px] text-navy-soft">
+                       {l.color} · {l.size}
+-                      {p.sample && <span className="ml-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#8a5217]">{t('common.sample')}</span>}
++                      {p.sample && <span className="ml-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#76430c]">{t('common.sample')}</span>}
+                     </p>
+                     <div className="mt-1.5 flex items-center justify-between gap-2">
+                       <QtyStepper compact value={l.qty} max={Math.max(1, capFor(p, l.size, l.color))} onChange={(v) => quick.setQty(key, v)} />
+                       <span className="text-[14px] font-extrabold tabular-nums">{formatUZS(p.price * l.qty)}</span>
+                     </div>
+                   </div>
+-                  <button type="button" data-testid="quick-remove" aria-label={t('pickup.remove')} onClick={() => quick.remove(key)} className="grid size-9 shrink-0 place-items-center self-start rounded-full text-stone transition active:scale-90">
++                  <button type="button" data-testid="quick-remove" aria-label={t('pickup.remove')} onClick={() => quick.remove(key)} className="hit grid size-9 shrink-0 place-items-center self-start rounded-full text-stone transition active:scale-90">
+                     <Trash2 className="size-[18px]" />
+                   </button>
+                 </li>
+@@ -444,7 +444,7 @@ export function QuickOrder() {
+               </ul>
+             )}
+             {problem.unconfirmed && (
+-              <Link to="/profil" data-testid="check-orders" className="mt-2 inline-block rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
++              <Link to="/profil" data-testid="check-orders" className="mt-2 inline-flex min-h-11 items-center rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
+                 {t('pickup.checkOrders')}
+               </Link>
+             )}
+diff --git a/tests/e2e/redesign.cjs b/tests/e2e/redesign.cjs
+index c14c803..d0aa2b8 100644
+--- a/tests/e2e/redesign.cjs
++++ b/tests/e2e/redesign.cjs
+@@ -107,6 +107,57 @@ module.exports = async ({ browser, ctx, page, BASE, go, shot, check, wait, visib
+   check(await page.getByTestId('brand-logo-error').evaluate((el) => getComputedStyle(el).color) === 'rgb(155, 44, 56)', 'error text stays red with another brand colour')
+   check((await logo()).nw === 240, 'the previous logo is kept after a refused file')
+   await shot('12-brand-custom')
++
++  // ---- SVG security with the browser's own XML parser, through the real upload field
++  const cases = require('../fixtures/svg-cases.json')
++  const wrapSvg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50">${body}</svg>`
++  const upload = (name, mimeType, data) => logoInput.setInputFiles({ name, mimeType, buffer: Buffer.from(data) })
++  const storedLogo = () => page.evaluate(() => JSON.parse(localStorage.getItem('kiyim:brand:brend')).logo)
++  const errorSays = (re) => page.waitForFunction((re) => new RegExp(re).test(document.querySelector('[data-testid="brand-logo-error"]')?.textContent || ''), re, { timeout: 4000 }).then(() => true, () => false)
++  const outside = []; const dialogs = []
++  const watch = (r) => { if (/evil\.example/.test(r.url())) outside.push(r.url()) }
++  const onDialog = (d) => { dialogs.push(d.message()); void d.dismiss() }
++  ctx.on('request', watch); page.on('dialog', onDialog)
++  const before = (await storedLogo()).src
++  const attacks = [...Object.entries(cases.unsafeBodies).map(([n, b]) => [n, wrapSvg(b), 'xavfli']), ...Object.entries(cases.unsafeFiles).map(([n, t]) => [n, t, 'xavfli']), ...Object.entries(cases.brokenFiles).map(([n, t]) => [n, t, "o'qib|PNG, SVG"])]
++  const accepted = []
++  for (const [name, text, message] of attacks) {
++    await upload('x.txt', 'image/svg+xml', 'not a picture'); await errorSays('Faqat PNG')
++    await upload('x.svg', 'image/svg+xml', text)
++    if (!(await errorSays(message)) || (await storedLogo()).src !== before) accepted.push(name)
++  }
++  check(accepted.length === 0, `${attacks.length} dangerous or broken SVG files refused, previous logo kept ${accepted.join(', ')}`)
++  const altered = []
++  for (const [name, text] of Object.entries(cases.safeFiles)) {
++    const old = (await storedLogo())?.src
++    await upload('logo.svg', 'image/svg+xml', text)
++    const ok = await page.waitForFunction((old) => { const l = JSON.parse(localStorage.getItem('kiyim:brand:brend')).logo; return l && l.src !== old }, old, { timeout: 4000 }).then(() => true, () => false)
++    if (!ok) { altered.push(name + ' (refused)'); continue }
++    const logo = await storedLogo()
++    // the cleaned file must paint exactly what the uploaded one paints, transparency included
++    const d = await page.evaluate(async ({ text, logo }) => {
++      const doc = new DOMParser().parseFromString(text, 'image/svg+xml'); doc.documentElement.setAttribute('width', logo.width); doc.documentElement.setAttribute('height', logo.height)
++      const original = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(doc))
++      const paint = async (src) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = logo.width * 3; c.height = logo.height * 3; const g = c.getContext('2d'); g.drawImage(i, 0, 0, c.width, c.height); return g.getImageData(0, 0, c.width, c.height).data }
++      const a = await paint(original); const b = await paint(logo.src)
++      let worst = 0, painted = 0, clear = 0
++      for (let k = 0; k < a.length; k++) worst = Math.max(worst, Math.abs(a[k] - b[k]))
++      for (let k = 3; k < b.length; k += 4) { if (b[k] > 0) painted++; if (b[k] === 0) clear++ }
++      return { worst, painted, clear }
++    }, { text, logo })
++    if (d.worst > 2 || !d.painted || !d.clear) altered.push(`${name} ${JSON.stringify(d)}`)
++  }
++  check(altered.length === 0, `${Object.keys(cases.safeFiles).length} ordinary SVG logos look identical after cleaning, transparency kept ${altered.join(', ')}`)
++  check(outside.length === 0 && dialogs.length === 0, `no outside request and no script dialog during SVG tests ${outside.concat(dialogs).slice(0, 3).join(' ')}`)
++  ctx.off('request', watch); page.off('dialog', onDialog)
++  const webp = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 100; const g = c.getContext('2d'); g.fillStyle = '#D94B59'; g.fillRect(20, 20, 200, 60); return c.toDataURL('image/webp').split(',')[1] })
++  await logoInput.setInputFiles({ name: 'logo.webp', mimeType: 'image/webp', buffer: Buffer.from(webp, 'base64') })
++  await page.waitForFunction(() => JSON.parse(localStorage.getItem('kiyim:brand:brend')).logo.src.startsWith('data:image/webp'), null, { timeout: 4000 }).catch(() => {})
++  await wait(300)
++  const w = await logo()
++  check((await storedLogo()).src.startsWith('data:image/webp') && w.nw === 300 && w.nh === 100 && w.cornerAlpha === 0, `WebP logo accepted, transparent, 3:1 (${w.nw}x${w.nh})`)
++  await upload('logo.svg', 'image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60"><circle cx="30" cy="30" r="28" fill="#0F7B5F"/></svg>')
++  await page.waitForFunction(() => JSON.parse(localStorage.getItem('kiyim:brand:brend')).logo.src.startsWith('data:image/svg'), null, { timeout: 4000 }).catch(() => {})
+   await page.getByRole('link', { name: /Do'konga qaytish|Orqaga/i }).first().click().catch(async () => go('/'))
+   await go('/')
+   check((await page.locator('header [data-testid="brand-logo"]').count()) === 1, 'logo is shown in the shop header')
+@@ -207,6 +258,43 @@ module.exports = async ({ browser, ctx, page, BASE, go, shot, check, wait, visib
+   await page.getByTestId('brand-reset').click(); await wait(300)
+   check((await page.locator('[data-testid^="brand-warn-"]').count()) === 0 && (await page.evaluate(() => !document.documentElement.hasAttribute('data-weak-primary') && !document.documentElement.hasAttribute('data-weak-secondary'))), 'default colours: no warning, no extra edge')
+ 
++  // ---- readable text and comfortable touch targets with the default brand
++  const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { const n = x / 255; return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4 }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] }
++  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05) }
++  await go('/mahsulot/s-hoodie-1')
++  const buy = await page.getByTestId('quick-order').evaluate((el) => { const s = getComputedStyle(el); return { text: s.color, fill: s.backgroundColor } })
++  check(ratio(buy.text, buy.fill) >= 4.5, `white text on the red button: ${ratio(buy.text, buy.fill).toFixed(2)}:1`)
++  const small = []; const tiny = []; let controls = 0
++  for (const path of ['/', '/katalog', '/mahsulot/s-hoodie-1', '/tezkor-buyurtma', '/savatcha', '/savatcha/buyurtma', '/profil', '/admin', '/admin/orders', '/admin/products/s-tee-1', '/admin/brand']) {
++    await go(path); await wait(250)
++    const m = await page.evaluate(async () => {
++      for (const d of document.querySelectorAll('details')) d.open = true
++      await new Promise((r) => setTimeout(r, 150))
++      const out = []
++      for (let el of document.querySelectorAll('a[href],button,input,select,textarea,summary,[role="button"],[role="radio"],[role="tab"],label.cursor-pointer')) {
++        if (el.disabled || el.closest('[disabled],[aria-hidden="true"],[inert]') || el.type === 'hidden') continue
++        if (el.matches('input[type=checkbox],input[type=radio]') && el.closest('label')) el = el.closest('label')
++        const b0 = el.getBoundingClientRect(); const c = getComputedStyle(el)
++        if (b0.width <= 2 || b0.height <= 2 || c.visibility === 'hidden' || +c.opacity === 0) continue
++        el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
++        const b = el.getClientRects()[0]; if (!b) continue
++        const cx = b.left + Math.min(b.width / 2, innerWidth - b.left - 2), cy = b.top + b.height / 2
++        const hit = (x, y) => { if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false; const t = document.elementFromPoint(x, y); return !!t && (t === el || el.contains(t) || [...(el.labels || [])].some((l) => l.contains(t))) }
++        if (!hit(cx, cy)) continue
++        const run = (dx, dy) => { let n = 0; while (n < 100 && hit(cx + dx * (n + 1), cy + dy * (n + 1))) n++; return n }
++        const size = Math.min(run(-1, 0) + run(1, 0) + 1, run(0, -1) + run(0, 1) + 1)
++        // a product name in the cart sits next to the product photo, a large link to the same page
++        const twin = el.tagName === 'A' && el.closest('[data-testid="cart-line"]') && el.innerText.trim() !== ''
++        out.push({ size, twin: !!twin, label: (el.getAttribute('aria-label') || el.innerText || el.tagName).trim().slice(0, 24) })
++      }
++      return out
++    })
++    controls += m.length
++    for (const x of m) { if (x.size < 23 && !x.twin) tiny.push(`${path} ${x.label} ${x.size}`); if (x.size < 43 && !x.twin) small.push(`${path} ${x.label} ${x.size}`) }
++  }
++  check(tiny.length === 0, `${controls} controls: none smaller than 24px ${tiny.slice(0, 4).join(' | ')}`)
++  check(small.length <= 2, `controls below 44px: ${small.length} ${small.slice(0, 4).join(' | ')}`)
++
+   const weak = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 12) Mobile Telegram-Android/11.3.3 (Xiaomi Redmi9A; Android 12; SDK 31; LOW)' })
+   await weak.route('**/telegram.org/**', (r) => r.abort())
+   await weak.route('https://images.unsplash.com/**', (r) => r.fulfill(standIn(r.request().url())))
+diff --git a/tests/fixtures/svg-cases.json b/tests/fixtures/svg-cases.json
+new file mode 100644
+index 0000000..d52d63b
+--- /dev/null
++++ b/tests/fixtures/svg-cases.json
+@@ -0,0 +1,74 @@
++{
++  "comment": "Shared by tests/unit/svg.test.ts and tests/e2e/redesign.cjs. {b} bodies are put inside a normal <svg>; 'files' are whole documents. Test data only.",
++  "unsafeBodies": {
++    "script": "<script>alert(1)</script>",
++    "script with other prefix": "<s:script xmlns:s=\"http://www.w3.org/2000/svg\">alert(1)</s:script>",
++    "script in a group": "<g><g><SCRIPT>alert(1)</SCRIPT></g></g>",
++    "XHTML script": "<h:script xmlns:h=\"http://www.w3.org/1999/xhtml\">alert(1)</h:script>",
++    "XHTML image": "<img xmlns=\"http://www.w3.org/1999/xhtml\" src=\"x\"/>",
++    "onload": "<rect onload=\"alert(1)\"/>",
++    "mixed case handler": "<rect OnClick=\"alert(1)\"/>",
++    "namespaced handler": "<rect xmlns:e=\"urn:x\" e:onclick=\"alert(1)\"/>",
++    "javascript link": "<a href=\"javascript:alert(1)\"><rect/></a>",
++    "entity encoded javascript link": "<a href=\"&#106;avascript:alert(1)\"><rect/></a>",
++    "tab inside javascript": "<a href=\"java&#9;script:alert(1)\"><rect/></a>",
++    "web link": "<a href=\"https://evil.example/\"><rect/></a>",
++    "remote image": "<image href=\"https://evil.example/a.png\"/>",
++    "protocol relative use": "<use xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:href=\"//evil.example/a.svg#a\"/>",
++    "other xlink prefix": "<use xmlns:z=\"http://www.w3.org/1999/xlink\" z:href=\"https://evil.example/a.svg#a\"/>",
++    "relative file": "<image href=\"a.png\"/>",
++    "nested svg data image": "<image href=\"data:image/svg+xml;base64,AAAA\"/>",
++    "svg data in use": "<use href=\"data:image/svg+xml;base64,AAAA#a\"/>",
++    "html data link": "<a href=\"data:text/html;base64,AAAA\"><rect/></a>",
++    "remote feImage": "<filter id=\"f\"><feImage href=\"https://evil.example/a.png\"/></filter>",
++    "xml base": "<g xml:base=\"https://evil.example/\"><use href=\"#a\"/></g>",
++    "foreignObject": "<foreignObject><p>x</p></foreignObject>",
++    "iframe": "<iframe src=\"https://evil.example\"/>",
++    "object": "<object data=\"https://evil.example\"/>",
++    "embed": "<embed src=\"https://evil.example\"/>",
++    "audio": "<audio src=\"a.mp3\"/>",
++    "handler element": "<handler>alert(1)</handler>",
++    "animate href": "<a><animate attributeName=\"href\" values=\"javascript:alert(1)\"/><rect/></a>",
++    "set xlink href": "<a><set attributeName=\"xlink:href\" to=\"javascript:alert(1)\"/><rect/></a>",
++    "set handler": "<rect><set attributeName=\"onclick\" to=\"alert(1)\"/></rect>",
++    "css import": "<style>@import \"https://evil.example/x.css\";</style>",
++    "css import split by comment": "<style>@imp<!-- -->ort url(https://evil.example/x.css);</style>",
++    "css import in CDATA": "<style><![CDATA[@IMPORT 'https://evil.example/x.css';]]></style>",
++    "css remote url": "<style>rect{fill:url(https://evil.example/a)}</style>",
++    "css escaped url": "<style>rect{fill:u\\72l(https://evil.example/a)}</style>",
++    "css escaped import": "<style>@\\69mport 'https://evil.example/x.css';</style>",
++    "css image-set": "<style>svg{background:image-set(\"https://evil.example/a.png\" 1x)}</style>",
++    "css image-set attribute": "<rect style=\"background-image:-webkit-image-set('https://evil.example/a.png' 1x)\"/>",
++    "url after comment text": "<style>a{content:\"/*\"} rect{fill:url(//evil.example/a)} b{content:\"*/\"}</style>",
++    "url hidden behind safe prefix": "<rect fill=\"url(#a https://evil.example/)\"/>",
++    "style attribute url": "<rect style=\"fill:url(https://evil.example/a)\"/>",
++    "presentation attribute url": "<rect fill=\"url(https://evil.example/#a)\"/>",
++    "filter attribute url": "<rect filter=\"url('https://evil.example/f.svg#f')\"/>",
++    "escaped attribute url": "<rect fill=\"u\\72l(https://evil.example/a)\"/>",
++    "css expression": "<rect style=\"width:expression(alert(1))\"/>",
++    "css data html": "<style>rect{fill:url(data:text/html;base64,AAAA)}</style>",
++    "css svg data url": "<style>rect{fill:url(data:image/svg+xml;base64,AAAA)}</style>",
++    "self referencing use": "<g id=\"a\"><use href=\"#a\"/></g>",
++    "use bomb": "<defs><g id=\"a\"><rect/><rect/><rect/><rect/><rect/><rect/><rect/><rect/><rect/><rect/></g><g id=\"b\"><use href=\"#a\"/><use href=\"#a\"/><use href=\"#a\"/><use href=\"#a\"/><use href=\"#a\"/><use href=\"#a\"/><use href=\"#a\"/><use href=\"#a\"/><use href=\"#a\"/><use href=\"#a\"/></g><g id=\"c\"><use href=\"#b\"/><use href=\"#b\"/><use href=\"#b\"/><use href=\"#b\"/><use href=\"#b\"/><use href=\"#b\"/><use href=\"#b\"/><use href=\"#b\"/><use href=\"#b\"/><use href=\"#b\"/></g><g id=\"d\"><use href=\"#c\"/><use href=\"#c\"/><use href=\"#c\"/><use href=\"#c\"/><use href=\"#c\"/><use href=\"#c\"/><use href=\"#c\"/><use href=\"#c\"/><use href=\"#c\"/><use href=\"#c\"/></g></defs><use href=\"#d\"/>"
++  },
++  "unsafeFiles": {
++    "entity definition": "<!DOCTYPE svg [<!ENTITY a \"b\">]><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"><text>&a;</text></svg>",
++    "internal DTD subset": "<!DOCTYPE svg [<!ATTLIST rect onload CDATA \"alert(1)\">]><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"><rect/></svg>",
++    "stylesheet instruction": "<?xml-stylesheet href=\"https://evil.example/a.css\" type=\"text/css\"?><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"/>",
++    "handler on the root": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\" onload=\"alert(1)\"/>"
++  },
++  "brokenFiles": {
++    "not well formed": "<svg xmlns=\"http://www.w3.org/2000/svg\"><rect></svg>",
++    "no namespace": "<svg viewBox=\"0 0 1 1\"><rect/></svg>",
++    "wrong root": "<html xmlns=\"http://www.w3.org/1999/xhtml\"><svg xmlns=\"http://www.w3.org/2000/svg\"/></html>"
++  },
++  "safeFiles": {
++    "gradients and internal references": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 200 50\"><defs><linearGradient id=\"title\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"200\" y2=\"0\" gradientTransform=\"rotate(8)\"><stop offset=\"0\" stop-color=\"#0F7B5F\"/><stop offset=\"1\" stop-color=\"#F9B928\" stop-opacity=\"0.5\"/></linearGradient><radialGradient id=\"r\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#D94B59\"/><stop offset=\"1\" stop-color=\"#172B3A\"/></radialGradient><circle id=\"dot\" r=\"9\" fill=\"url(#r)\"/></defs><rect x=\"2\" y=\"10\" width=\"120\" height=\"30\" rx=\"8\" fill=\"url(#title)\"/><use href=\"#dot\" x=\"145\" y=\"25\"/><use xlink:href=\"#dot\" x=\"175\" y=\"25\" opacity=\"0.6\"/></svg>",
++    "Illustrator style sheet and doctype": "<?xml version=\"1.0\" encoding=\"utf-8\"?><!-- Generator: Adobe Illustrator --><!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\"><svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\" viewBox=\"0 0 160 40\" style=\"enable-background:new 0 0 160 40;\" xml:space=\"preserve\"><style type=\"text/css\">.st0{fill:#D94B59;} .st1{fill:none;stroke:#172B3A;stroke-width:3;stroke-linecap:round;stroke-dasharray:6 5;} @media (min-width: 1px){.st2{fill:#0F7B5F}}</style><circle class=\"st0\" cx=\"20\" cy=\"20\" r=\"18\"/><path class=\"st1\" d=\"M46 20h108\"/><rect class=\"st2\" x=\"60\" y=\"26\" width=\"40\" height=\"8\"/></svg>",
++    "clip path, mask, pattern, marker": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"60\" viewBox=\"0 0 180 60\" preserveAspectRatio=\"xMinYMid meet\"><defs><clipPath id=\"c\" clipPathUnits=\"userSpaceOnUse\"><circle cx=\"30\" cy=\"30\" r=\"26\"/></clipPath><mask id=\"m\" maskUnits=\"userSpaceOnUse\" x=\"60\" y=\"0\" width=\"60\" height=\"60\"><rect x=\"60\" width=\"60\" height=\"60\" fill=\"#fff\"/><circle cx=\"90\" cy=\"30\" r=\"14\" fill=\"#000\"/></mask><pattern id=\"p\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"4\" height=\"8\" fill=\"#4F46C8\"/></pattern><marker id=\"a\" viewBox=\"0 0 10 10\" refX=\"5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#172B3A\"/></marker></defs><rect width=\"60\" height=\"60\" fill=\"#D94B59\" clip-path=\"url(#c)\"/><rect x=\"60\" width=\"60\" height=\"60\" fill=\"url(#p)\" mask=\"url(#m)\"/><line x1=\"126\" y1=\"30\" x2=\"170\" y2=\"30\" stroke=\"#172B3A\" stroke-width=\"3\" marker-start=\"url(#a)\" marker-end=\"url(#a)\"/></svg>",
++    "filters and text": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 220 60\"><defs><filter id=\"s\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2\" result=\"b\"/><feOffset in=\"b\" dx=\"2\" dy=\"2\" result=\"o\"/><feFlood flood-color=\"#172B3A\" flood-opacity=\"0.4\" result=\"f\"/><feComposite in=\"f\" in2=\"o\" operator=\"in\" result=\"c\"/><feMerge><feMergeNode in=\"c\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><filter id=\"d\"><feDropShadow dx=\"1\" dy=\"1\" stdDeviation=\"1\" flood-color=\"#D94B59\"/></filter><path id=\"arc\" d=\"M10 50Q110 20 210 50\" fill=\"none\"/></defs><text x=\"10\" y=\"26\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"800\" letter-spacing=\"1\" filter=\"url(#s)\" fill=\"#D94B59\">Atlas <tspan fill=\"#172B3A\" dx=\"2\">Moda</tspan></text><text font-family=\"sans-serif\" font-size=\"11\" filter=\"url(#d)\" paint-order=\"stroke\"><textPath href=\"#arc\" startOffset=\"20%\">since 2026</textPath></text></svg>",
++    "embedded raster image": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 20\"><image x=\"0\" y=\"0\" width=\"20\" height=\"20\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==\"/><circle cx=\"30\" cy=\"10\" r=\"8\" style=\"fill:#0F7B5F;fill-opacity:.7;mix-blend-mode:multiply\"/></svg>",
++    "Inkscape editor data": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" xmlns:sodipodi=\"http://sodipodi.sourceforge.net/DTD/sodipodi-0.0.dtd\" xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:cc=\"http://creativecommons.org/ns#\" viewBox=\"0 0 100 40\" inkscape:export-filename=\"C:\\Users\\me\\logo.png\" sodipodi:docname=\"logo.svg\"><sodipodi:namedview pagecolor=\"#ffffff\"/><metadata><rdf:RDF><cc:Work><cc:license rdf:resource=\"http://creativecommons.org/licenses/by/4.0/\"/></cc:Work></rdf:RDF></metadata><title>Logo</title><g inkscape:label=\"Layer 1\" inkscape:groupmode=\"layer\" transform=\"translate(4,4)\"><path sodipodi:nodetypes=\"cccc\" d=\"M0 32L16 0l16 32z\" style=\"fill:#172b3a;stroke:none\"/><rect x=\"40\" y=\"8\" width=\"52\" height=\"16\" fill=\"#F9B928\"/></g></svg>",
++    "harmless link and animation": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 60 30\"><a transform=\"translate(5,5)\" opacity=\"0.8\"><rect width=\"20\" height=\"20\" fill=\"#4F46C8\"><animate attributeName=\"opacity\" values=\"1;1\" dur=\"2s\" repeatCount=\"indefinite\"/></rect></a><circle cx=\"45\" cy=\"15\" r=\"10\" fill=\"#D94B59\"/></svg>"
++  }
++}
+diff --git a/tests/unit/brand.test.ts b/tests/unit/brand.test.ts
+index 905a5a0..f73d680 100644
+--- a/tests/unit/brand.test.ts
++++ b/tests/unit/brand.test.ts
+@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
+ import { contrast, mix, normalizeHex, onColor, readableOn } from '../../src/brand/color'
+ import { DEFAULT_BRAND, NAME_MAX, PRESETS } from '../../src/brand/defaults'
+ import { brandStore, brandText } from '../../src/brand/instance'
+-import { isSafeSvg, LogoError, readLogo, sniffLogo, svgSize, withSvgSize } from '../../src/brand/logo'
++import { LogoError, readLogo, sniffLogo, svgSize, withSvgSize } from '../../src/brand/logo'
+ import { cleanName, createBrandStore, sanitizeBrand, type KeyValue } from '../../src/brand/store'
+ import { faviconFor, themeVars } from '../../src/brand/theme'
+ import { withBrandName } from '../../src/data/brandedCatalog'
+@@ -122,25 +122,16 @@ describe('logo intake', () => {
+     expect(sniffLogo(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBeNull() // jpeg has no transparency
+     expect(sniffLogo(enc('<html><body></body></html>'))).toBeNull()
+   })
+-  it('accepts ordinary SVGs, including internal references', () => {
+-    expect(isSafeSvg(svg('<defs><linearGradient id="g"/></defs><rect fill="url(#g)"/><rect style="fill:url(\'#g\')"/><use href="#g"/><use xlink:href="#g"/>'))).toBe(true)
+-  })
+-  it('rejects SVGs with scripts, handlers or external content', () => {
+-    for (const body of ['<script>alert(1)</script>', '<rect onload="x()"/>', '<a href="javascript:x()"/>', '<image href="https://evil.example/a.png"/>', '<use xlink:href="//evil.example/#a"/>', '<foreignObject/>', '<style>@import "x.css";</style>', '<rect style="fill:url(https://evil.example/a)"/>', '<image href="data:image/svg+xml;base64,AAAA"/>'])
+-      expect(isSafeSvg(svg(body)), body).toBe(false)
+-    expect(isSafeSvg(`<!DOCTYPE svg [<!ENTITY a "b">]>${svg('')}`)).toBe(false)
+-  })
+   it('keeps the proportions: size comes from width/height or the viewBox', () => {
+     expect(svgSize(svg(''))).toEqual({ width: 200, height: 50, declared: false })
+     expect(svgSize(svg('', 'width="30" height="10px"'))).toEqual({ width: 30, height: 10, declared: true })
+     expect(withSvgSize(svg('', 'width="100%" viewBox="0 0 200 50"'))).toContain('<svg width="200" height="50"')
+     expect(withSvgSize(svg('', 'width="100%" viewBox="0 0 200 50"'))).not.toContain('100%')
+   })
+-  it('refuses wrong, huge and unsafe files with a reason', async () => {
++  it('refuses wrong and huge files with a reason (unsafe SVG: svg.test.ts)', async () => {
+     const code = (b: Blob) => readLogo(b).then(() => 'ok', (e) => (e as LogoError).code)
+     expect(await code(new Blob(['hello']))).toBe('type')
+     expect(await code(new Blob([new Uint8Array(5 * 1024 * 1024)]))).toBe('size')
+-    expect(await code(new Blob([svg('<script/>')]))).toBe('unsafe')
+     expect(await code(new Blob([svg(`<!--${'a'.repeat(300_000)}-->`)]))).toBe('size')
+   })
+ })
+diff --git a/tests/unit/contrast.test.ts b/tests/unit/contrast.test.ts
+new file mode 100644
+index 0000000..8e20b63
+--- /dev/null
++++ b/tests/unit/contrast.test.ts
+@@ -0,0 +1,33 @@
++import { readFileSync } from 'node:fs'
++import { describe, expect, it } from 'vitest'
++import { contrast, fillFor, mix, onColor, TEXT_SURFACE } from '../../src/brand/color'
++import { DEFAULT_BRAND, PRESETS } from '../../src/brand/defaults'
++import { themeVars } from '../../src/brand/theme'
++
++const css = readFileSync('src/index.css', 'utf8')
++const token = (name: string) => new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(css)![1].toUpperCase()
++// 6 x 6 x 6 colour cube plus the presets
++const steps = ['00', '33', '66', '99', 'CC', 'FF']
++const colors = [...steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => `#${r}${g}${b}`))), ...PRESETS.flatMap((p) => [p.primary, p.secondary])]
++
++describe('WCAG AA for any brand colour', () => {
++  it('text on a filled button reaches 4.5:1', () => {
++    for (const c of colors) expect(contrast(onColor(c), fillFor(c)), c).toBeGreaterThanOrEqual(4.5)
++  })
++  it('keeps 4.5:1 under the light reflex where the label starts', () => {
++    // reflex: 14% white at the top fading out at 42% of the height; text begins about 30% down, so about 4% white
++    for (const c of colors) if (onColor(c) === '#FFFFFF') expect(contrast('#FFFFFF', mix(fillFor(c), '#FFFFFF', 0.04)), c).toBeGreaterThanOrEqual(4.5)
++  })
++  it('changes the fill only as much as needed', () => {
++    expect(fillFor('#172B3A')).toBe('#172B3A')
++    expect(fillFor('#FFF59D')).toBe('#FFF59D') // light colour: dark text instead
++    expect(contrast('#FFFFFF', fillFor(DEFAULT_BRAND.primary))).toBeLessThan(5.2)
++  })
++  it('brand-coloured text and muted grey text are readable on the darkest part of the backdrop', () => {
++    for (const c of colors) expect(contrast(themeVars({ ...DEFAULT_BRAND, primary: c })['--brand-primary-ink'], TEXT_SURFACE), c).toBeGreaterThanOrEqual(4.5)
++    expect(contrast(token('--color-stone'), TEXT_SURFACE)).toBeGreaterThanOrEqual(4.5)
++  })
++  it('the stylesheet defaults equal the computed default theme', () => {
++    for (const [name, value] of Object.entries(themeVars(DEFAULT_BRAND))) if (name !== '--brand-primary-edge' && name !== '--brand-secondary-edge') expect(token(name), name).toBe(value.toUpperCase())
++  })
++})
+diff --git a/tests/unit/svg.test.ts b/tests/unit/svg.test.ts
+new file mode 100644
+index 0000000..08517db
+--- /dev/null
++++ b/tests/unit/svg.test.ts
+@@ -0,0 +1,76 @@
++// @vitest-environment jsdom
++import { Blob as NodeBlob } from 'node:buffer'
++import { describe, expect, it } from 'vitest'
++import cases from '../fixtures/svg-cases.json'
++import { LogoError, readLogo } from '../../src/brand/logo'
++import { isSafeCss, MAX_SVG_ELEMENTS, sanitizeSvg } from '../../src/brand/svg'
++
++const wrap = (body: string, attrs = 'viewBox="0 0 200 50"') => `<svg xmlns="http://www.w3.org/2000/svg" ${attrs}>${body}</svg>`
++const clean = async (text: string) => {
++  const r = await sanitizeSvg(text)
++  if (!r.ok) throw new Error(r.reason)
++  return r.svg
++}
++
++describe('SVG logo sanitizer: dangerous files are rejected', () => {
++  it.each(Object.entries(cases.unsafeBodies))('%s', async (_name, body) => {
++    expect(await sanitizeSvg(wrap(body))).toEqual({ ok: false, reason: 'unsafe' })
++  })
++  it.each(Object.entries(cases.unsafeFiles))('%s', async (_name, text) => {
++    expect(await sanitizeSvg(text)).toEqual({ ok: false, reason: 'unsafe' })
++  })
++  it('too many elements', async () => {
++    expect(await sanitizeSvg(wrap('<rect/>'.repeat(MAX_SVG_ELEMENTS + 1)))).toEqual({ ok: false, reason: 'unsafe' })
++  })
++  it.each(Object.entries(cases.brokenFiles))('broken: %s', async (_name, text) => {
++    expect(await sanitizeSvg(text)).toEqual({ ok: false, reason: 'broken' })
++  })
++  it('reaches the upload form as an error code', async () => {
++    const file = new NodeBlob([wrap('<script/>')]) as unknown as Blob
++    await expect(readLogo(file)).rejects.toMatchObject(new LogoError('unsafe'))
++  })
++})
++
++describe('SVG logo sanitizer: ordinary logos survive', () => {
++  it.each(Object.entries(cases.safeFiles))('%s', async (_name, text) => {
++    const out = await clean(text)
++    expect(out).toMatch(/^<svg[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
++    // geometry and proportions are untouched
++    for (const attr of ['viewBox', 'width', 'height', 'preserveAspectRatio']) {
++      const before = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement.getAttribute(attr)
++      expect(new DOMParser().parseFromString(out, 'image/svg+xml').documentElement.getAttribute(attr), attr).toBe(before)
++    }
++    // every drawing element is still there, with its name spelled the same way
++    const drawn = (s: string) => Array.from(new DOMParser().parseFromString(s, 'image/svg+xml').getElementsByTagName('*'))
++      .filter((el) => el.namespaceURI === 'http://www.w3.org/2000/svg' && !['a', 'g', 'animate', 'metadata'].includes(el.localName) && !el.closest('metadata'))
++      .map((el) => el.localName)
++    expect(drawn(out)).toEqual(drawn(text))
++    expect(await clean(out)).toBe(out) // stable: cleaning twice changes nothing
++  })
++  it('keeps ids, internal references and the style sheet', async () => {
++    const a = await clean(cases.safeFiles['gradients and internal references'])
++    for (const part of ['id="title"', 'url(#title)', 'gradientUnits="userSpaceOnUse"', 'gradientTransform="rotate(8)"', 'href="#dot"', 'xlink:href="#dot"', 'stop-opacity="0.5"']) expect(a).toContain(part)
++    expect(await clean(cases.safeFiles['Illustrator style sheet and doctype'])).toContain('.st0{fill:#D94B59;}')
++    expect(await clean(cases.safeFiles['embedded raster image'])).toContain('href="data:image/png;base64,')
++  })
++  it('drops editor data, comments, animation and link wrappers but keeps what they draw', async () => {
++    const ink = await clean(cases.safeFiles['Inkscape editor data'])
++    expect(ink).not.toMatch(/inkscape:label|namedview|metadata|creativecommons|nodetypes|<!--/)
++    expect(ink).toContain('transform="translate(4,4)"')
++    const linked = await clean(cases.safeFiles['harmless link and animation'])
++    expect(linked).not.toMatch(/<a[\s>]|<animate/)
++    expect(linked).toContain('transform="translate(5,5)"')
++    expect(linked).toContain('fill="#4F46C8"')
++  })
++  it('the rebuild keeps only drawing elements and attributes (second layer)', async () => {
++    const out = await clean(wrap('<rect width="5" height="5" ping="https://evil.example/" formaction="x"/><bogus x="1"/><view id="v"/>'))
++    expect(out).toContain('<rect width="5" height="5"')
++    expect(out).not.toMatch(/ping|formaction|evil|bogus/)
++  })
++  it('CSS rule: only references inside the file and embedded images or fonts', () => {
++    for (const ok of ['fill:url(#a)', 'fill:url("#a")', "fill:url( '#a' ) ;stroke:url(#b)", '@font-face{font-family:x;src:url(data:application/x-font-woff;charset=utf-8;base64,AAAA) format("woff")}', 'background:url(data:image/png;base64,AAAA)', 'paint-order:stroke', 'rgb(0 0 0 / 50%)'])
++      expect(isSafeCss(ok), ok).toBe(true)
++    for (const bad of ['url(a.png)', 'url(//x)', 'url(https://x)', 'url(#a', '@charset "x";', '@namespace x url(#a);', 'behavior:url(#a)', '-moz-binding:url(#a)', 'x:image("a.png")', 'a\\62', '@font-facex{}'])
++      expect(isSafeCss(bad), bad).toBe(false)
++  })
++})
