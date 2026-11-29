@@ -110,7 +110,7 @@ function PickupSheet({ id, onClose, onChanged }: { id: string | null; onClose: (
           {act.error && <Notice>{act.error}</Notice>}
           <section className="rounded-2xl glass-card p-3.5">
             <Row k="Ism">{o.contact.name}</Row>
-            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex items-center gap-1 text-primary-ink"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
+            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex min-h-11 items-center gap-1 text-primary-ink underline underline-offset-2"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
             {o.contact.comment && <Row k="Izoh">{o.contact.comment}</Row>}
             {o.status === 'pending' && <Row k="Qabul muddati">{when(o.pendingExpiresAt)}</Row>}
             {o.status === 'ready_for_pickup' && <Row k="Saqlanadi">{when(o.readyExpiresAt)} gacha</Row>}

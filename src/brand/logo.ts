@@ -1,8 +1,9 @@
 /**
  * Logo intake. Accepts PNG, WebP and SVG (formats that can be transparent), keeps the proportions and the transparency,
- * and never paints a background. The result is a data URL that is only ever shown through <img>, where SVG cannot run
- * scripts; SVG files with active or external content are rejected anyway (defence in depth for a multi-tenant future).
+ * and never paints a background. SVG is checked and rebuilt by ./svg.ts (active or external content is rejected), and
+ * the result is only ever shown through <img>, where SVG cannot run scripts anyway.
  */
+import { sanitizeSvg } from './svg'
 import type { BrandLogo } from './types'
 
 export const LOGO_ACCEPT = '.png,.svg,.webp,image/png,image/svg+xml,image/webp'
@@ -31,21 +32,6 @@ export function sniffLogo(bytes: Uint8Array): LogoKind | null {
   const head = new TextDecoder().decode(bytes.slice(0, 4096)).replace(/^﻿/, '').trimStart()
   if (head.startsWith('<') && /<svg[\s>/]/i.test(head)) return 'svg'
   return null
-}
-
-export function isSafeSvg(text: string): boolean {
-  const banned = [
-    /<script[\s>/]/i,
-    /<foreignObject[\s>/]/i,
-    /<(iframe|object|embed|audio|video)[\s>/]/i,
-    /<!ENTITY/i,
-    /[\s"'/]on[a-z]+\s*=/i, // event handlers
-    /javascript\s*:/i,
-    /(?:xlink:)?href\s*=\s*["'](?!\s*(?:#|data:image\/(?:png|jpe?g|webp|gif);))/i, // anything that points outside the file
-    /url\((?!\s*["']?\s*(?:#|data:))/i,
-    /@import/i,
-  ]
-  return /<svg[\s>/]/i.test(text) && /<\/svg\s*>|<svg[^>]*\/>/i.test(text) && !banned.some((re) => re.test(text))
 }
 
 /** Size of an SVG from width/height or, failing that, its viewBox; null if it declares neither. */
@@ -90,9 +76,11 @@ export async function readLogo(file: Blob): Promise<BrandLogo> {
 
   if (kind === 'svg') {
     if (bytes.length > MAX_SVG_BYTES) throw new LogoError('size')
-    const text = new TextDecoder().decode(bytes)
-    if (!isSafeSvg(text)) throw new LogoError('unsafe')
+    const clean = await sanitizeSvg(new TextDecoder().decode(bytes))
+    if (!clean.ok) throw new LogoError(clean.reason)
+    const text = clean.svg
     const src = `data:image/svg+xml;base64,${base64(new TextEncoder().encode(withSvgSize(text)))}`
+    if (src.length > MAX_DATA_URL) throw new LogoError('size')
     const img = await loadImage(src)
     const size = svgSize(text) ?? { width: img.naturalWidth || 300, height: img.naturalHeight || 150 }
     return { src, width: size.width, height: size.height }

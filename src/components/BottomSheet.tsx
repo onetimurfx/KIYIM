@@ -64,7 +64,7 @@ export function BottomSheet({ open, onClose, title, children, footer, headerActi
               <h2 className="text-xl">{title}</h2>
               <div className="flex items-center gap-2">
                 {headerAction}
-                <button type="button" onClick={onClose} aria-label={t('common.close')} className="grid size-9 place-items-center rounded-full bg-navy/[0.06]">
+                <button type="button" onClick={onClose} aria-label={t('common.close')} className="hit grid size-9 place-items-center rounded-full bg-navy/[0.06]">
                   <X className="size-4" />
                 </button>
               </div>

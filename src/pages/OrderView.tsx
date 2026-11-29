@@ -191,14 +191,14 @@ export function OrderView() {
           <Link to="/katalog" className={primaryBtn}>
             {t('order.toCatalog')}
           </Link>
-          <Link to="/profil" className="text-[14px] font-bold text-primary-ink">
+          <Link to="/profil" className="inline-flex min-h-11 items-center text-[14px] font-bold text-primary-ink">
             {t('order.toProfile')}
           </Link>
         </div>
 
         <div className="pt-2">
           {isServer ? null : !asking ? (
-            <button type="button" data-testid="delete-draft" onClick={() => setAsking(true)} className="text-[13.5px] font-bold text-stone underline underline-offset-4">
+            <button type="button" data-testid="delete-draft" onClick={() => setAsking(true)} className="inline-flex min-h-11 items-center text-[13.5px] font-bold text-stone underline underline-offset-4">
               {t('order.delete')}
             </button>
           ) : (
@@ -216,7 +216,7 @@ export function OrderView() {
                 >
                   {t('order.deleteYes')}
                 </button>
-                <button type="button" onClick={() => setAsking(false)} className="rounded-full bg-navy/[0.07] px-4 py-2.5 text-[13.5px] font-bold">
+                <button type="button" onClick={() => setAsking(false)} className="min-h-11 rounded-full bg-navy/[0.07] px-4 py-2.5 text-[13.5px] font-bold">
                   {t('order.deleteNo')}
                 </button>
               </div>

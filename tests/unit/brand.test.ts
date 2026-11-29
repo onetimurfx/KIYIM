@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { contrast, mix, normalizeHex, onColor, readableOn } from '../../src/brand/color'
 import { DEFAULT_BRAND, NAME_MAX, PRESETS } from '../../src/brand/defaults'
 import { brandStore, brandText } from '../../src/brand/instance'
-import { isSafeSvg, LogoError, readLogo, sniffLogo, svgSize, withSvgSize } from '../../src/brand/logo'
+import { LogoError, readLogo, sniffLogo, svgSize, withSvgSize } from '../../src/brand/logo'
 import { cleanName, createBrandStore, sanitizeBrand, type KeyValue } from '../../src/brand/store'
 import { faviconFor, themeVars } from '../../src/brand/theme'
 import { withBrandName } from '../../src/data/brandedCatalog'
@@ -122,25 +122,16 @@ describe('logo intake', () => {
     expect(sniffLogo(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBeNull() // jpeg has no transparency
     expect(sniffLogo(enc('<html><body></body></html>'))).toBeNull()
   })
-  it('accepts ordinary SVGs, including internal references', () => {
-    expect(isSafeSvg(svg('<defs><linearGradient id="g"/></defs><rect fill="url(#g)"/><rect style="fill:url(\'#g\')"/><use href="#g"/><use xlink:href="#g"/>'))).toBe(true)
-  })
-  it('rejects SVGs with scripts, handlers or external content', () => {
-    for (const body of ['<script>alert(1)</script>', '<rect onload="x()"/>', '<a href="javascript:x()"/>', '<image href="https://evil.example/a.png"/>', '<use xlink:href="//evil.example/#a"/>', '<foreignObject/>', '<style>@import "x.css";</style>', '<rect style="fill:url(https://evil.example/a)"/>', '<image href="data:image/svg+xml;base64,AAAA"/>'])
-      expect(isSafeSvg(svg(body)), body).toBe(false)
-    expect(isSafeSvg(`<!DOCTYPE svg [<!ENTITY a "b">]>${svg('')}`)).toBe(false)
-  })
   it('keeps the proportions: size comes from width/height or the viewBox', () => {
     expect(svgSize(svg(''))).toEqual({ width: 200, height: 50, declared: false })
     expect(svgSize(svg('', 'width="30" height="10px"'))).toEqual({ width: 30, height: 10, declared: true })
     expect(withSvgSize(svg('', 'width="100%" viewBox="0 0 200 50"'))).toContain('<svg width="200" height="50"')
     expect(withSvgSize(svg('', 'width="100%" viewBox="0 0 200 50"'))).not.toContain('100%')
   })
-  it('refuses wrong, huge and unsafe files with a reason', async () => {
+  it('refuses wrong and huge files with a reason (unsafe SVG: svg.test.ts)', async () => {
     const code = (b: Blob) => readLogo(b).then(() => 'ok', (e) => (e as LogoError).code)
     expect(await code(new Blob(['hello']))).toBe('type')
     expect(await code(new Blob([new Uint8Array(5 * 1024 * 1024)]))).toBe('size')
-    expect(await code(new Blob([svg('<script/>')]))).toBe('unsafe')
     expect(await code(new Blob([svg(`<!--${'a'.repeat(300_000)}-->`)]))).toBe('size')
   })
 })

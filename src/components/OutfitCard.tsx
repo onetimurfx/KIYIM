@@ -20,7 +20,7 @@ export function OutfitCard({ outfit }: { outfit: Outfit }) {
         <h3 className="text-[17px]">{outfit.title}</h3>
         <p className="mt-0.5 text-[12px] text-navy-soft">{outfit.note}</p>
         <p className="mt-2.5">
-          <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-stone">{t('outfit.total')}</span>
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone">{t('outfit.total')}</span>
           <span className="block whitespace-nowrap text-[16px] font-extrabold tabular-nums">{formatUZS(outfitTotal(outfit))}</span>
         </p>
       </div>

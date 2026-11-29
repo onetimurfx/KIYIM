@@ -18,7 +18,7 @@ export function PageHeader({ title, right }: { title: string; right?: ReactNode 
           type="button"
           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
           aria-label={t('common.back')}
-          className="glass grid size-10 place-items-center rounded-full"
+          className="hit glass grid size-10 place-items-center rounded-full"
         >
           <ChevronLeft className="size-5" />
         </button>
@@ -38,7 +38,7 @@ export function Section({ title, sub, to, children }: { title: string; sub?: str
           {sub && <p className="mt-0.5 text-[13px] text-navy-soft">{sub}</p>}
         </div>
         {to && (
-          <Link to={to} className="flex shrink-0 items-center gap-0.5 text-[13px] font-semibold text-primary-ink">
+          <Link to={to} className="hit flex shrink-0 items-center gap-0.5 text-[13px] font-semibold text-primary-ink">
             {t('common.all')}
             <ChevronRight className="size-4" />
           </Link>

@@ -36,6 +36,23 @@ export const INK = '#14202B'
 /** Text colour on a filled button of colour `bg`: white while it is clearly legible, otherwise dark ink. */
 export const onColor = (bg: string): string => (contrast('#FFFFFF', bg) >= 3.2 || contrast('#FFFFFF', bg) >= contrast(INK, bg) ? '#FFFFFF' : INK)
 
+/** white text on a filled button needs 4.5:1; the margin covers the light reflex drawn over the button */
+export const MIN_FILL_TEXT = 4.9
+
+/** Fill of a button in a brand colour. A mid tone that carries white text is deepened just enough to reach WCAG AA;
+ *  a light colour keeps its own tone and takes dark text. */
+export function fillFor(color: string): string {
+  if (onColor(color) !== '#FFFFFF') return color
+  for (let step = 0; step <= 100; step++) {
+    const c = mix(color, '#000000', step / 100)
+    if (contrast('#FFFFFF', c) >= MIN_FILL_TEXT) return c
+  }
+  return INK
+}
+
+/** the darkest background small text can sit on: the page gradient where a brand colour tints it */
+export const TEXT_SURFACE = '#D6CFCB'
+
 /** the darkest light surface of the app: what text and controls have to stand out from */
 export const SURFACE = '#EEEAE4'
 

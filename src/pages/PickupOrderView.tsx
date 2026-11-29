@@ -129,7 +129,7 @@ export function PickupOrderView() {
           <div role="alert" data-testid="pickup-load-error" className="mx-4 mt-6 rounded-2xl bg-danger-soft px-4 py-4 text-sm font-semibold text-danger-deep">
             <p>{t('pickup.loadFailed')}</p>
             {err && <p className="mt-1 font-medium">{err}</p>}
-            <button type="button" onClick={() => void fetchOne()} className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
+            <button type="button" onClick={() => void fetchOne()} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
               <RefreshCw className="size-4" />
               {t('pickup.retry')}
             </button>
@@ -169,16 +169,16 @@ export function PickupOrderView() {
         {/* the code exists in the data only while ready_for_pickup */}
         {o.pickupCode && (
           <section data-testid="pickup-code-card" className="rounded-[28px] bg-secondary p-5 text-center text-on-secondary">
-            <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] opacity-70">{t('pickup.codeTitle')}</p>
+            <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] opacity-90">{t('pickup.codeTitle')}</p>
             <p data-testid="pickup-code" aria-label={t('pickup.codeTitle')} className="mt-2 select-all text-[38px] font-extrabold tracking-[0.22em] tabular-nums">
               {o.pickupCode}
             </p>
-            <p className="mt-1 text-[12.5px] opacity-75">{t('pickup.codeWarn')}</p>
-            <button type="button" data-testid="pickup-code-copy" onClick={() => void copy(o.pickupCode!)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-[13px] font-bold">
+            <p className="mt-1 text-[12.5px] opacity-90">{t('pickup.codeWarn')}</p>
+            <button type="button" data-testid="pickup-code-copy" onClick={() => void copy(o.pickupCode!)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-[13px] font-bold">
               <Copy className="size-4" />
               {t('pickup.codeCopy')}
             </button>
-            {o.readyExpiresAt && <p className="mt-3 text-[12.5px] opacity-75">{t('pickup.readyUntil', { time: when(o.readyExpiresAt) })}</p>}
+            {o.readyExpiresAt && <p className="mt-3 text-[12.5px] opacity-90">{t('pickup.readyUntil', { time: when(o.readyExpiresAt) })}</p>}
           </section>
         )}
 
@@ -239,7 +239,7 @@ export function PickupOrderView() {
             )}
           </div>
         )}
-        <Link to="/profil" className="block text-center text-[13px] font-bold text-primary-ink">{t('order.toProfile')}</Link>
+        <Link to="/profil" className="flex min-h-11 items-center justify-center text-[13px] font-bold text-primary-ink">{t('order.toProfile')}</Link>
       </div>
     </div>
   )

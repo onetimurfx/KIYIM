@@ -35,7 +35,7 @@ function Screen({ icon, title, hint, children }: { icon: ReactNode; title: strin
       <p className="mt-2 max-w-[32ch] text-sm text-navy-soft">{hint}</p>
       <div className="mt-6 flex flex-col gap-3">
         {children}
-        <Link to="/" className="text-[13px] font-semibold text-primary-ink">{A.back}</Link>
+        <Link to="/" className="hit inline-block text-[13px] font-semibold text-primary-ink">{A.back}</Link>
       </div>
     </div>
   )
@@ -68,7 +68,7 @@ function Shell({ me }: { me: Me }) {
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Badge tone={me.role === 'owner' ? 'new' : 'confirmed'}>{A.role[me.role]}</Badge>
-                <Link to="/" aria-label={A.back} className="glass grid size-10 place-items-center rounded-full lg:hidden"><ArrowLeft className="size-[18px]" /></Link>
+                <Link to="/" aria-label={A.back} className="hit glass grid size-10 place-items-center rounded-full lg:hidden"><ArrowLeft className="size-[18px]" /></Link>
               </div>
             </div>
             <nav aria-label="Admin" className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
@@ -79,7 +79,7 @@ function Shell({ me }: { me: Me }) {
                 </NavLink>
               ))}
             </nav>
-            <Link to="/" className="mt-4 hidden items-center gap-2 px-3.5 text-[13px] font-semibold text-primary-ink lg:flex"><ArrowLeft className="size-4" />{A.back}</Link>
+            <Link to="/" className="mt-4 hidden min-h-11 items-center gap-2 px-3.5 text-[13px] font-semibold text-primary-ink lg:flex"><ArrowLeft className="size-4" />{A.back}</Link>
           </header>
         </aside>
         <main className="min-w-0 flex-1 px-4 pb-16 pt-3 lg:px-0 lg:pt-6" style={{ paddingBottom: 'calc(var(--safe-bottom) + 64px)' }}>

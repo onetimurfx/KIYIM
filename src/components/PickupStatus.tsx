@@ -3,7 +3,7 @@ import { STATUS_LABEL, STEPS, type PickupStatus } from '../lib/pickup'
 import { t } from '../i18n'
 
 const TONE: Record<PickupStatus, string> = {
-  pending: 'bg-[#fbeedd]/75 text-[#8a5217]',
+  pending: 'bg-[#fbeedd]/75 text-[#76430c]',
   preparing: 'bg-[#e3ecf4]/75 text-[#1f3f5a]',
   ready_for_pickup: 'bg-[#e8f1df]/75 text-[#2f4a1f]',
   completed: 'bg-navy/[0.07] text-navy',

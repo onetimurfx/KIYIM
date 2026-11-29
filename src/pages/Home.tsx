@@ -37,10 +37,10 @@ export function Home() {
       >
         <Logo className="h-10" />
         <div className="flex shrink-0 gap-2">
-          <button type="button" aria-label={t('home.search')} onClick={() => navigate('/katalog?focus=1')} className="glass grid size-10 place-items-center rounded-full">
+          <button type="button" aria-label={t('home.search')} onClick={() => navigate('/katalog?focus=1')} className="hit glass grid size-10 place-items-center rounded-full">
             <Search className="size-[19px]" />
           </button>
-          <button type="button" aria-label={t('home.notifications')} onClick={() => setSheet(true)} className="glass grid size-10 place-items-center rounded-full">
+          <button type="button" aria-label={t('home.notifications')} onClick={() => setSheet(true)} className="hit glass grid size-10 place-items-center rounded-full">
             <Bell className="size-[19px]" />
           </button>
         </div>

@@ -47,7 +47,7 @@ export function Gallery({ productId, name, images, sample = true }: Props) {
             </button>
           ))}
         </div>
-        {sample && <span className="glass-chip pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wider text-navy-soft">{t('common.sample')}</span>}
+        {sample && <span className="glass-chip pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wider text-navy">{t('common.sample')}</span>}
         <span data-testid="gallery-counter" className="glass-chip pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-bold tabular-nums">
           <Expand className="size-3" aria-hidden />
           {index + 1}/{COUNT}
@@ -124,7 +124,7 @@ function Lightbox({ open, onClose, index, setIndex, count: COUNT, productId, ima
             <span data-testid="lightbox-counter" className="text-sm font-bold tabular-nums">
               {index + 1}/{COUNT}
             </span>
-            <button type="button" onClick={onClose} aria-label={t('gallery.close')} className="grid size-10 place-items-center rounded-full bg-white/15">
+            <button type="button" onClick={onClose} aria-label={t('gallery.close')} className="hit grid size-10 place-items-center rounded-full bg-white/15">
               <X className="size-5" />
             </button>
           </div>

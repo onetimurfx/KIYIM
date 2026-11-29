@@ -21,10 +21,10 @@ import { t } from '../i18n'
 export function CartLink() {
   const { count } = useCart()
   return (
-    <Link to="/savatcha" aria-label={t('nav.cart')} data-testid="header-cart" className="glass relative grid size-10 place-items-center rounded-full">
+    <Link to="/savatcha" aria-label={t('nav.cart')} data-testid="header-cart" className="hit glass relative grid size-10 place-items-center rounded-full">
       <ShoppingBag className="size-[19px]" />
       {count > 0 && (
-        <span data-testid="header-cart-badge" className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-extrabold leading-[18px] text-on-primary">
+        <span data-testid="header-cart-badge" className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-extrabold leading-[18px] text-on-primary">
           {count}
         </span>
       )}
@@ -149,7 +149,7 @@ export function Product() {
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone">{kindLabel}</p>
             <h1 className="mt-1 text-[27px]">{product.name}</h1>
           </div>
-          {product.isNew && <span className="mt-1 shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-on-secondary">{t('common.new')}</span>}
+          {product.isNew && <span className="mt-1 shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-on-secondary">{t('common.new')}</span>}
         </div>
 
         <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -158,7 +158,7 @@ export function Product() {
           {off > 0 && <span className="rounded-full bg-primary px-2.5 py-0.5 text-[12px] font-extrabold text-on-primary">-{off}%</span>}
         </p>
 
-        <p data-testid="stock-status" className={`mt-2 flex items-center gap-2 text-[13px] font-bold ${out ? 'text-danger-deep' : low ? 'text-[#b5651d]' : 'text-[#4f6a3c]'}`}>
+        <p data-testid="stock-status" className={`mt-2 flex items-center gap-2 text-[13px] font-bold ${out ? 'text-danger-deep' : low ? 'text-[#844509]' : 'text-[#38502a]'}`}>
           <span className={`size-2 rounded-full ${out ? 'bg-danger' : low ? 'bg-[#e0922f]' : 'bg-[#6f9a52]'}`} />
           {out ? t('common.outOfStock') : low ? t('product.lowStock', { n: avail }) : `${t('common.inStock')}: ${avail} ${t('common.pcs')}`}
         </p>
@@ -179,7 +179,7 @@ export function Product() {
                   // the chosen size may not exist in the new colour
                   if (size && variantQty(product, size, c.name) <= 0) setSize(null)
                 }}
-                className={`size-10 rounded-full border border-navy/15 transition active:scale-90 ${colorIdx === i ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
+                className={`hit size-10 rounded-full border border-navy/15 transition active:scale-90 ${colorIdx === i ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
                 style={{ background: c.hex }}
               />
             ))}
@@ -212,7 +212,7 @@ export function Product() {
                     setSize(s)
                     setSizeError(false)
                   }}
-                  className={`min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold transition active:scale-95 ${none ? 'opacity-35 line-through' : ''} ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'} ${sizeError ? 'ring-1 ring-danger' : ''}`}
+                  className={`min-h-11 min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold transition active:scale-95 ${none ? 'opacity-35 line-through' : ''} ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'} ${sizeError ? 'ring-1 ring-danger' : ''}`}
                 >
                   {s}
                 </button>

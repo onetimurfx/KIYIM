@@ -50,7 +50,8 @@ store.update({ name: 'Do\'kon', primary: '#1F7A5C' })
 ```
 - Kalit: `<namespace>:brand:<tenantId>`; `storage` almashtiriladi (kelajakda API). Kirish ma'lumoti `sanitizeBrand` bilan tozalanadi.
 - Ranglar CSS o'zgaruvchilariga (`--brand-*`) yoziladi (`applyBrand`, `<BrandTheme />`).
-- Logotip: PNG, WebP yoki SVG; shaffoflik va proporsiya saqlanadi. SVG ichida skript yoki tashqi havola bo'lsa rad etiladi.
+- Logotip: PNG, WebP yoki SVG; shaffoflik va proporsiya saqlanadi. SVG `src/brand/svg.ts` orqali tekshiriladi: skript, hodisa, tashqi havola, yuklovchi CSS yoki DTD obyekti bo'lsa rad etiladi, qolgani DOMPurify ro'yxati bo'yicha qayta yig'ilib saqlanadi. Ko'p do'konli serverda SVG serverda ham tekshirilishi shart.
+- O'qilishi: to'ldirilgan tugma rangi oq yozuv 4.5:1 bo'lguncha avtomatik to'qlashtiriladi (`fillFor`), kichik tugma va havolalar 44 px bosish maydoniga ega (`.hit`). Sariq BREND yozuvi logotip bo'lgani uchun kontrast talabiga kirmaydi.
 - Demo cheklovi: sozlama faqat shu qurilmada saqlanadi, boshqa mijozlarga ko'rinmaydi.
 
 ## Shisha tizimi (`src/index.css`)

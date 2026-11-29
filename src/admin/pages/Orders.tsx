@@ -127,7 +127,7 @@ function OrderSheet({ id, onClose, onChanged }: { id: string | null; onClose: ()
 
           <section className="rounded-2xl glass-card p-3.5">
             <Row k="Ism">{o.contact.name}</Row>
-            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex items-center gap-1 text-primary-ink"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
+            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex min-h-11 items-center gap-1 text-primary-ink underline underline-offset-2"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
             <Row k="Manzil">{o.contact.address}</Row>
             {o.contact.comment && <Row k="Izoh">{o.contact.comment}</Row>}
             <Row k="Telegram">{d.customer.username ? `@${d.customer.username}` : d.customer.name}</Row>

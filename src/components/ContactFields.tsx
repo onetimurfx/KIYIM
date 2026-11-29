@@ -13,7 +13,7 @@ interface Props {
   hideAddress?: boolean
 }
 
-const base = 'w-full rounded-2xl glass-field px-4 py-3.5 text-[16px] outline-none transition placeholder:text-stone/80 focus:ring-2'
+const base = 'w-full rounded-2xl glass-field px-4 py-3.5 text-[16px] outline-none transition placeholder:text-stone focus:ring-2'
 
 function Field({ id, label, optional, error, hint, children }: { id: string; label: string; optional?: boolean; error?: string; hint?: ReactNode; children: ReactNode }) {
   return (

@@ -107,7 +107,7 @@ export function FilterSheet({ open, onClose, draft, setDraft, onApply, resultCou
                 aria-pressed={on}
                 title={c.name}
                 onClick={() => setDraft({ ...draft, colors: toggle(draft.colors, c.name) })}
-                className={`grid size-10 place-items-center rounded-full border border-navy/15 transition active:scale-90 ${on ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#fbfaf7]' : ''}`}
+                className={`hit grid size-10 place-items-center rounded-full border border-navy/15 transition active:scale-90 ${on ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#fbfaf7]' : ''}`}
                 style={{ background: c.hex }}
               >
                 {on && <Check className="size-4" strokeWidth={3} style={{ color: isLight(c.hex) ? '#172B3A' : '#fff' }} />}
