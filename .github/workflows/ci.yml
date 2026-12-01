@@ -1,0 +1,40 @@
+name: Tests
+
+# Checks only: builds and tests the demo. It never deploys anything (see deploy.yml for GitHub Pages).
+on:
+  pull_request:
+  push:
+    branches: ['audit/**', 'feature/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: node --version
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_BASE: /KIYIM/
+      - run: npm test
+      # phone-size browser tests against the build above, in the runner's own Chrome
+      - run: node tests/e2e/demo.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: tests/e2e/shots
+          retention-days: 7
