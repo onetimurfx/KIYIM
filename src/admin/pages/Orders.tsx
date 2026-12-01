@@ -127,7 +127,7 @@ function OrderSheet({ id, onClose, onChanged }: { id: string | null; onClose: ()
 
           <section className="rounded-2xl glass-card p-3.5">
             <Row k="Ism">{o.contact.name}</Row>
-            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex items-center gap-1 text-primary-ink"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
+            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex min-h-11 items-center gap-1 text-primary-ink underline underline-offset-2"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
             <Row k="Manzil">{o.contact.address}</Row>
             {o.contact.comment && <Row k="Izoh">{o.contact.comment}</Row>}
             <Row k="Telegram">{d.customer.username ? `@${d.customer.username}` : d.customer.name}</Row>
@@ -150,7 +150,7 @@ function OrderSheet({ id, onClose, onChanged }: { id: string | null; onClose: ()
 
           {canFee && (
             <section className="rounded-2xl glass-card p-3.5">
-              <Field label="Yetkazish narxi (so'm)" hint={o.deliveryPending ? "Mijoz narx belgilanmaguncha jami summani ko'rmaydi." : undefined}>
+              <Field label="Yetkazish narxi (so'm)" hint={o.deliveryPending ? "Narx belgilanmaguncha mijoz jami summani yetkazishsiz ko'radi." : undefined}>
                 <div className="flex gap-2">
                   <Input inputMode="numeric" value={fee} onChange={(e) => setFee(e.target.value.replace(/\D/g, ''))} data-testid="fee-input" />
                   <Btn kind="ghost" disabled={!feeOk} busy={act.busy} onClick={() => void saveFee()} data-testid="fee-save">{A.save}</Btn>

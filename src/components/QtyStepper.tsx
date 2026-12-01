@@ -19,7 +19,7 @@ export function QtyStepper({ value, min = 1, max, onChange, compact = false, lab
         aria-label={t('qty.down')}
         disabled={value <= min}
         onClick={() => onChange(Math.max(min, value - 1))}
-        className={`${size} grid place-items-center rounded-full bg-navy/[0.06] transition active:scale-90 disabled:opacity-35`}
+        className={`hit ${size} grid place-items-center rounded-full bg-navy/[0.06] transition active:scale-90 disabled:opacity-35`}
       >
         <Minus className="size-4" />
       </button>
@@ -31,7 +31,7 @@ export function QtyStepper({ value, min = 1, max, onChange, compact = false, lab
         aria-label={t('qty.up')}
         disabled={value >= max}
         onClick={() => onChange(Math.min(max, value + 1))}
-        className={`${size} grid place-items-center rounded-full bg-secondary text-on-secondary transition active:scale-90 disabled:opacity-35`}
+        className={`hit ${size} grid place-items-center rounded-full bg-secondary text-on-secondary transition active:scale-90 disabled:opacity-35`}
       >
         <Plus className="size-4" />
       </button>

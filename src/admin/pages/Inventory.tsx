@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Search } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { BottomSheet } from '../../components/BottomSheet'
 import { aGet, aPost } from '../api'
 import { useAction, useDebounced } from '../hooks'
-import { A, adminError } from '../text'
+import { A, adminError, when } from '../text'
 import type { InventoryRow } from '../types'
 import { Badge, Btn, Chips, Empty, ErrorBox, Field, Input, Loading, Notice, Pager, Row } from '../ui'
 import { PageTitle } from './common'
@@ -14,7 +15,10 @@ const PAGE = 50
 export function Inventory() {
   const [q, setQ] = useState('')
   const dq = useDebounced(q)
-  const [filter, setFilter] = useState<'all' | 'low' | 'out'>('all')
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('filter')
+  const filter: 'all' | 'low' | 'out' = asked === 'low' || asked === 'out' ? asked : 'all'
+  const setFilter = (f: 'all' | 'low' | 'out') => setParams(f === 'all' ? {} : { filter: f }, { replace: true })
   const [rows, setRows] = useState<InventoryRow[]>([])
   const [total, setTotal] = useState(0)
   const [th, setTh] = useState(3)
@@ -48,7 +52,8 @@ export function Inventory() {
         {rows.map((r) => (
           <button key={r.variantId} type="button" data-testid="inv-row" onClick={() => setSel(r)} className="glass-card flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left active:scale-[0.99]">
             <span className="size-4 shrink-0 rounded-full ring-1 ring-navy/15" style={{ background: r.colorHex }} />
-            <div className="min-w-0 flex-1"><p className="truncate text-[14px] font-bold">{r.productName}</p><p className="text-[12px] text-stone">{r.colorName}, {r.size}{r.sku ? ` · ${r.sku}` : ''}{r.active ? '' : ' · yashirin'}</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-[14px] font-bold">{r.productName}</p><p className="text-[12px] text-stone">{r.colorName}, {r.size}{r.sku ? ` · ${r.sku}` : ''}{r.active ? '' : ' · yashirin'}</p>
+              {r.lastChange && <p data-testid="inv-change" className="mt-0.5 break-words text-[11.5px] text-navy-soft">{when(r.lastChange.at)}: {r.lastChange.from} → {r.lastChange.to}{r.lastChange.reason ? ` · ${r.lastChange.reason}` : ''}</p>}</div>
             <div className="shrink-0 text-right">
               <Badge tone={r.available === 0 ? 'out' : r.available <= th ? 'low' : 'on'}>{r.available} mavjud</Badge>
               <p className="mt-0.5 text-[11px] text-stone">omborda {r.quantity}{r.reserved ? ` · band ${r.reserved}` : ''}</p>

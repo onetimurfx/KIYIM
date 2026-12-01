@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { t } from '../i18n'
+import { useModalLayer } from '../lib/overlay'
 
 interface Props {
   open: boolean
@@ -13,24 +14,10 @@ interface Props {
   headerAction?: ReactNode
 }
 
-/** Frosted-glass modal sheet: Esc / backdrop closes, page scroll is locked, focus moves into the dialog. */
+/** Frosted-glass modal sheet: Esc / backdrop / Telegram Back closes, page scroll is locked, focus stays in the dialog. */
 export function BottomSheet({ open, onClose, title, children, footer, headerAction }: Props) {
   const panel = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const prevFocus = document.activeElement as HTMLElement | null
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    panel.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow
-      prevFocus?.focus?.()
-    }
-  }, [open, onClose])
+  useModalLayer(open, onClose, panel)
 
   return (
     <AnimatePresence>
@@ -64,7 +51,7 @@ export function BottomSheet({ open, onClose, title, children, footer, headerActi
               <h2 className="text-xl">{title}</h2>
               <div className="flex items-center gap-2">
                 {headerAction}
-                <button type="button" onClick={onClose} aria-label={t('common.close')} className="grid size-9 place-items-center rounded-full bg-navy/[0.06]">
+                <button type="button" onClick={onClose} aria-label={t('common.close')} className="hit grid size-9 place-items-center rounded-full bg-navy/[0.06]">
                   <X className="size-4" />
                 </button>
               </div>

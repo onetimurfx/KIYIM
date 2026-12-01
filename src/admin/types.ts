@@ -51,7 +51,7 @@ export interface ProductFull {
   id: string; name: string; brandId: string; categoryId: string; description: string; price: number; oldPrice: number | null; type: string
   isNew: boolean; active: boolean; isSample: boolean; variants: Variant[]; images: { id: string; path: string; sortOrder: number }[]
 }
-export interface InventoryRow { variantId: string; productId: string; productName: string; size: string; colorName: string; colorHex: string; sku: string | null; quantity: number; reserved: number; available: number; active: boolean }
+export interface InventoryRow { variantId: string; productId: string; productName: string; size: string; colorName: string; colorHex: string; sku: string | null; quantity: number; reserved: number; available: number; active: boolean; lastChange: { at: string; from: number; to: number; reason: string | null } | null }
 export interface CustomerRow { id: string; telegramId: number; name: string; username: string | null; phone: string | null; createdAt: string; lastSeenAt: string | null; cartOrders: number; cartSpent: number; pickupOrders: number; pickupSpent: number }
 export interface CustomerDetail {
   customer: { id: string; telegramId: number; name: string; username: string | null; phone: string | null; createdAt: string; lastSeenAt: string | null }

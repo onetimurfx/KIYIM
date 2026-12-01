@@ -61,7 +61,7 @@ export function Catalog() {
             className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-stone"
           />
           {state.q && (
-            <button type="button" aria-label={t('filter.clear')} onClick={() => commit({ ...state, q: '' })} className="grid size-6 place-items-center rounded-full bg-navy/10">
+            <button type="button" aria-label={t('filter.clear')} onClick={() => commit({ ...state, q: '' })} className="hit grid size-6 place-items-center rounded-full bg-navy/10">
               <X className="size-3.5" />
             </button>
           )}
@@ -75,7 +75,7 @@ export function Catalog() {
             type="button"
             onClick={() => commit({ ...state, cat: c.id })}
             aria-pressed={state.cat === c.id}
-            className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ${state.cat === c.id ? 'bg-secondary text-on-secondary' : 'glass-pill'}`}
+            className={`min-h-11 shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ${state.cat === c.id ? 'bg-secondary text-on-secondary' : 'glass-pill'}`}
           >
             {c.name}
           </button>
@@ -89,7 +89,7 @@ export function Catalog() {
             setDraft(state)
             setSheet('filter')
           }}
-          className="glass-pill relative flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold"
+          className="glass-pill relative flex min-h-11 items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold"
         >
           <SlidersHorizontal className="size-4" />
           {t('catalog.filter')}
@@ -99,7 +99,7 @@ export function Catalog() {
             </span>
           )}
         </button>
-        <button type="button" onClick={() => setSheet('sort')} className="glass-pill flex min-w-0 items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold">
+        <button type="button" onClick={() => setSheet('sort')} className="glass-pill flex min-h-11 min-w-0 items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold">
           <ArrowUpDown className="size-4 shrink-0" />
           <span className="truncate">{t(`sort.${state.sort}` as Key)}</span>
         </button>
@@ -108,12 +108,12 @@ export function Catalog() {
       {chips.length > 0 && (
         <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto px-4" aria-label={t('filter.title')}>
           {chips.map((c) => (
-            <button key={c.key} type="button" onClick={c.clear} aria-label={`${c.label} ×`} className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary-soft/75 py-1.5 pl-3 pr-2 text-[12px] font-bold text-primary-ink">
+            <button key={c.key} type="button" onClick={c.clear} aria-label={`${c.label} ×`} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary-soft/75 py-1.5 pl-3 pr-2 text-[12px] font-bold text-primary-ink">
               {c.label}
               <X className="size-3.5" />
             </button>
           ))}
-          <button type="button" onClick={clearAll} className="shrink-0 px-1 text-[12px] font-bold text-navy-soft underline">
+          <button type="button" onClick={clearAll} className="hit shrink-0 px-1 text-[12px] font-bold text-navy-soft underline">
             {t('catalog.clearAll')}
           </button>
         </div>

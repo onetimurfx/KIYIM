@@ -3,7 +3,7 @@ import { STATUS_LABEL, STEPS, type PickupStatus } from '../lib/pickup'
 import { t } from '../i18n'
 
 const TONE: Record<PickupStatus, string> = {
-  pending: 'bg-[#fbeedd]/75 text-[#8a5217]',
+  pending: 'bg-[#fbeedd]/75 text-[#76430c]',
   preparing: 'bg-[#e3ecf4]/75 text-[#1f3f5a]',
   ready_for_pickup: 'bg-[#e8f1df]/75 text-[#2f4a1f]',
   completed: 'bg-navy/[0.07] text-navy',
@@ -31,7 +31,7 @@ export function ProgressSteps({ status }: { status: PickupStatus }) {
         return (
           <li key={s} data-step={s} data-state={done ? 'done' : now ? 'now' : 'todo'} className="relative flex-1 text-center">
             {i > 0 && <span aria-hidden className={`absolute right-1/2 top-[13px] h-0.5 w-full ${i <= at ? 'bg-primary' : 'bg-navy/10'}`} />}
-            <span className={`relative mx-auto grid size-7 place-items-center rounded-full text-[12px] font-extrabold ${done ? 'bg-primary text-on-primary' : now ? 'glass-card text-primary-ink ring-2 ring-primary' : 'glass-card text-stone ring-1 ring-navy/10'}`}>
+            <span className={`relative mx-auto grid size-7 place-items-center rounded-full text-[12px] font-extrabold ${done ? 'bg-primary text-on-primary' : now ? 'glass-card bg-white text-primary-ink ring-2 ring-primary' : 'glass-card bg-white text-stone ring-1 ring-navy/10'}`}>
               {done ? <Check className="size-4" /> : i + 1}
             </span>
             <span className={`mt-1.5 block text-[11px] font-semibold leading-tight ${now ? 'text-navy' : 'text-stone'}`}>{t(`pickup.step.${s}` as const)}</span>

@@ -5,8 +5,9 @@ import { EmptyState, PageHeader, primaryBtn } from '../components/ui'
 import { ProductImage } from '../components/ProductImage'
 import { getProduct } from '../data/catalog'
 import { ProgressSteps, StatusChip } from '../components/PickupStatus'
+import { StoreInfo } from '../components/StoreInfo'
 import { BackendError } from '../lib/backend'
-import { errorMessage, useBackend } from '../lib/backendContext'
+import { errorMessage, useBackend, useCatalogVersion } from '../lib/backendContext'
 import { formatUZS } from '../lib/format'
 import { canCancel, isOpen, type PickupOrder } from '../lib/pickup'
 import { usePickup } from '../lib/pickupStore'
@@ -28,6 +29,7 @@ export function PickupOrderView() {
   const { id = '' } = useParams()
   const { orders, load, cancel } = usePickup()
   const { mode, auth } = useBackend()
+  useCatalogVersion() // store address and hours come with the catalog
   const toast = useToast()
   const order: PickupOrder | undefined = orders.find((o) => o.id === id)
   const [state, setState] = useState<Load>(order ? 'ok' : 'loading')
@@ -129,7 +131,7 @@ export function PickupOrderView() {
           <div role="alert" data-testid="pickup-load-error" className="mx-4 mt-6 rounded-2xl bg-danger-soft px-4 py-4 text-sm font-semibold text-danger-deep">
             <p>{t('pickup.loadFailed')}</p>
             {err && <p className="mt-1 font-medium">{err}</p>}
-            <button type="button" onClick={() => void fetchOne()} className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
+            <button type="button" onClick={() => void fetchOne()} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
               <RefreshCw className="size-4" />
               {t('pickup.retry')}
             </button>
@@ -144,8 +146,17 @@ export function PickupOrderView() {
   const o = order
   return (
     <div className="pb-40" data-testid="pickup-order" data-status={o.status}>
-      <PageHeader title={o.orderNumber} right={<StatusChip status={o.status} />} />
+      <PageHeader title={t('order.title')} />
       <div className="space-y-4 px-4">
+        {/* the number is what the customer quotes at the counter: shown whole, never cut by the header */}
+        <section className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[26px] glass-card px-4 py-3">
+          <div>
+            <p className="text-[12px] font-bold uppercase tracking-wider text-stone">{t('order.numberLabel')}</p>
+            <p data-testid="pickup-ref" className="mt-0.5 select-all whitespace-nowrap text-[20px] font-extrabold tracking-wide tabular-nums">{o.orderNumber}</p>
+          </div>
+          <StatusChip status={o.status} />
+        </section>
+
         {stale && open && (
           <div data-testid="pickup-stale" role="status" className="rounded-2xl bg-[#fbeedd]/75 px-4 py-3 text-[13px] font-semibold text-[#7a4a14]">
             {t('pickup.stale')}
@@ -169,18 +180,21 @@ export function PickupOrderView() {
         {/* the code exists in the data only while ready_for_pickup */}
         {o.pickupCode && (
           <section data-testid="pickup-code-card" className="rounded-[28px] bg-secondary p-5 text-center text-on-secondary">
-            <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] opacity-70">{t('pickup.codeTitle')}</p>
-            <p data-testid="pickup-code" aria-label={t('pickup.codeTitle')} className="mt-2 select-all text-[38px] font-extrabold tracking-[0.22em] tabular-nums">
+            <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] opacity-90">{t('pickup.codeTitle')}</p>
+            <p data-testid="pickup-code" aria-label={t('pickup.codeTitle')} className="mt-2 select-all whitespace-nowrap pl-[0.14em] text-[clamp(22px,7.8vw,34px)] font-extrabold tracking-[0.14em] tabular-nums">
               {o.pickupCode}
             </p>
-            <p className="mt-1 text-[12.5px] opacity-75">{t('pickup.codeWarn')}</p>
-            <button type="button" data-testid="pickup-code-copy" onClick={() => void copy(o.pickupCode!)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-[13px] font-bold">
+            <p className="mt-1 text-[12.5px] opacity-90">{t('pickup.codeWarn')}</p>
+            <button type="button" data-testid="pickup-code-copy" onClick={() => void copy(o.pickupCode!)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-current px-4 py-2 text-[13px] font-bold">
               <Copy className="size-4" />
               {t('pickup.codeCopy')}
             </button>
-            {o.readyExpiresAt && <p className="mt-3 text-[12.5px] opacity-75">{t('pickup.readyUntil', { time: when(o.readyExpiresAt) })}</p>}
+            {o.readyExpiresAt && <p className="mt-3 text-[12.5px] opacity-90">{t('pickup.readyUntil', { time: when(o.readyExpiresAt) })}</p>}
           </section>
         )}
+
+        {/* where to come: only while there is still something to collect */}
+        {open && <StoreInfo />}
 
         <section className="rounded-[26px] glass-card p-4">
           <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-stone" style={{ fontFamily: 'var(--font-sans)' }}>{t('pickup.items')}</h2>
@@ -191,16 +205,16 @@ export function PickupOrderView() {
                   <ProductImage productId={i.productId} images={getProduct(i.productId)?.images} width={56} height={56} className="size-full" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-semibold">{i.name}</p>
+                  <p className="line-clamp-2 text-[14px] font-semibold leading-tight">{i.name}</p>
                   <p className="text-[12.5px] text-navy-soft">{i.color} · {i.size} · {i.qty} {t('common.pcs')}</p>
                 </div>
-                <span className="text-[14px] font-extrabold tabular-nums">{formatUZS(i.unitPrice * i.qty)}</span>
+                <span className="whitespace-nowrap text-[14px] font-extrabold tabular-nums">{formatUZS(i.unitPrice * i.qty)}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex items-baseline justify-between border-t border-navy/[0.07] pt-3">
+          <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-navy/[0.07] pt-3">
             <span className="text-[12px] font-extrabold uppercase tracking-wider text-stone">{t('pickup.total')}</span>
-            <span data-testid="pickup-order-total" className="text-[20px] font-extrabold tabular-nums">{formatUZS(o.total)}</span>
+            <span data-testid="pickup-order-total" className="whitespace-nowrap text-[20px] font-extrabold tabular-nums">{formatUZS(o.total)}</span>
           </div>
           <p className="mt-2 flex items-center gap-2 text-[12.5px] text-navy-soft">
             <Store className="size-4 text-primary-ink" />
@@ -239,7 +253,7 @@ export function PickupOrderView() {
             )}
           </div>
         )}
-        <Link to="/profil" className="block text-center text-[13px] font-bold text-primary-ink">{t('order.toProfile')}</Link>
+        <Link to="/profil" className="flex min-h-11 items-center justify-center text-[13px] font-bold text-primary-ink">{t('order.toProfile')}</Link>
       </div>
     </div>
   )

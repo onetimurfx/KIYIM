@@ -6,6 +6,7 @@ import { ProductImage } from '../components/ProductImage'
 import { QtyStepper } from '../components/QtyStepper'
 import { ContactFields } from '../components/ContactFields'
 import { NoBackendNotice } from '../components/NoticeBanner'
+import { StoreInfo } from '../components/StoreInfo'
 import { activeProducts, getBrand, getProduct } from '../data/catalog'
 import { formatUZS } from '../lib/format'
 import { clearAttemptId, getAttemptId, useContactDraft } from '../lib/drafts'
@@ -13,7 +14,7 @@ import { focusFirstInvalid } from '../lib/useOrderForm'
 import { errorMessage, useBackend, useCatalogVersion } from '../lib/backendContext'
 import { usePickup, type PickupPlaceOutcome } from '../lib/pickupStore'
 import { useQuick } from '../lib/quick'
-import { capFor, colorsInStock, lineKey, MAX_LINES, sampleNames, sizesInStock } from '../lib/quickBasket'
+import { capFor, colorsInStock, lineKey, lineLimit, sampleNames, sizesInStock } from '../lib/quickBasket'
 import { useToast } from '../lib/toast'
 import { getTelegramUser } from '../lib/telegram'
 import { validateField, type ContactErrors, type ContactField } from '../lib/validation'
@@ -176,7 +177,8 @@ export function QuickOrder() {
   }
 
   const samples = sampleNames(quick.lines, getProduct)
-  const full = quick.lines.length >= MAX_LINES
+  const maxLines = lineLimit()
+  const full = quick.lines.length >= maxLines
   const demo = mode !== 'server'
 
   const submit = async (e: FormEvent) => {
@@ -237,6 +239,7 @@ export function QuickOrder() {
           <Store className="mt-0.5 size-[18px] shrink-0 text-primary-ink" />
           <p>{t('pickup.note')}</p>
         </div>
+        <StoreInfo className="mt-3" />
         <div className="mt-3 space-y-3">
           <NoBackendNotice />
           {!online && (
@@ -267,21 +270,21 @@ export function QuickOrder() {
                   data-product-id={p.id}
                   aria-pressed={on}
                   onClick={() => pick(p.id)}
-                  className={`w-[112px] shrink-0 rounded-[20px] p-1.5 text-left transition active:scale-[0.97] ${on ? 'glass-card ring-2 ring-primary' : 'glass-pill'}`}
+                  className={`w-[124px] shrink-0 rounded-[20px] p-1.5 text-left transition active:scale-[0.97] ${on ? 'glass-card ring-2 ring-primary' : 'glass-pill'}`}
                 >
                   <div className="aspect-[6/7] overflow-hidden rounded-2xl">
                     <ProductImage productId={p.id} images={p.images} width={100} height={117} className="size-full" />
                   </div>
                   <p className="mt-1.5 truncate px-1 text-[12.5px] font-semibold leading-tight">{p.name}</p>
-                  <p className="px-1 pb-0.5 text-[12px] font-extrabold tabular-nums">{formatUZS(p.price)}</p>
-                  {p.sample && <p className="px-1 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#8a5217]">{t('common.sample')}</p>}
+                  <p className="whitespace-nowrap px-1 pb-0.5 text-[12px] font-extrabold tabular-nums">{formatUZS(p.price)}</p>
+                  {p.sample && <p className="px-1 pb-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#76430c]">{t('common.sample')}</p>}
                 </button>
               )
             })}
           </div>
         )}
         <p className="mt-1 text-[12px] text-stone">
-          {t('quick.inStockOnly')} · <Link to="/katalog" className="font-bold text-primary-ink">{t('quick.toCatalog')}</Link>
+          {t('quick.inStockOnly')} · <Link to="/katalog" className="inline-flex min-h-11 items-center font-bold text-primary-ink underline underline-offset-2">{t('quick.toCatalog')}</Link>
         </p>
 
         {product && col && (
@@ -297,7 +300,7 @@ export function QuickOrder() {
                 </p>
                 <p className="mt-1 text-[15px] font-extrabold tabular-nums">{formatUZS(product.price)}</p>
                 {size && cap > 0 && (
-                  <p data-testid="quick-stock" className="text-[12px] font-semibold text-[#4f6a3c]">
+                  <p data-testid="quick-stock" className="text-[12px] font-semibold text-[#38502a]">
                     {t('pickup.stockLeft', { n: cap })}
                   </p>
                 )}
@@ -316,7 +319,7 @@ export function QuickOrder() {
                   aria-label={c.name}
                   aria-pressed={col.name === c.name}
                   onClick={() => chooseColor(c.name)}
-                  className={`size-10 rounded-full border border-navy/15 transition active:scale-90 ${col.name === c.name ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
+                  className={`hit size-10 rounded-full border border-navy/15 transition active:scale-90 ${col.name === c.name ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
                   style={{ background: c.hex }}
                 />
               ))}
@@ -342,7 +345,7 @@ export function QuickOrder() {
                     setPickErr(null)
                     setQty(1)
                   }}
-                  className={`min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold transition active:scale-95 ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'} ${pickErr ? 'ring-1 ring-danger' : ''}`}
+                  className={`min-h-11 min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold transition active:scale-95 ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'} ${pickErr ? 'ring-1 ring-danger' : ''}`}
                 >
                   {s}
                 </button>
@@ -371,14 +374,14 @@ export function QuickOrder() {
               <Plus className="size-[18px]" />
               {t('pickup.add')}
             </button>
-            {full && <p className="mt-2 text-[12.5px] font-semibold text-primary-ink">{t('pickup.maxLines', { n: MAX_LINES })}</p>}
+            {full && <p className="mt-2 text-[12.5px] font-semibold text-primary-ink">{t('pickup.maxLines', { n: maxLines })}</p>}
           </div>
         )}
 
         {/* 2. the basket */}
         <h2 className={`${H} mt-8 flex justify-between`} style={{ fontFamily: 'var(--font-sans)' }}>
           <span>2. {t('pickup.stepTitle2')}</span>
-          {quick.lines.length > 0 && <span className="normal-case tracking-normal">{t('pickup.linesCount', { n: quick.lines.length, max: MAX_LINES })}</span>}
+          {quick.lines.length > 0 && <span className="normal-case tracking-normal">{t('pickup.linesCount', { n: quick.lines.length, max: maxLines })}</span>}
         </h2>
         {quick.lines.length === 0 ? (
           <p data-testid="quick-basket-empty" className="rounded-2xl glass-card px-4 py-4 text-[14px] text-navy-soft">
@@ -398,14 +401,14 @@ export function QuickOrder() {
                     <p className="truncate text-[14.5px] font-semibold leading-tight">{p.name}</p>
                     <p className="text-[12.5px] text-navy-soft">
                       {l.color} · {l.size}
-                      {p.sample && <span className="ml-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#8a5217]">{t('common.sample')}</span>}
+                      {p.sample && <span className="ml-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#76430c]">{t('common.sample')}</span>}
                     </p>
                     <div className="mt-1.5 flex items-center justify-between gap-2">
                       <QtyStepper compact value={l.qty} max={Math.max(1, capFor(p, l.size, l.color))} onChange={(v) => quick.setQty(key, v)} />
                       <span className="text-[14px] font-extrabold tabular-nums">{formatUZS(p.price * l.qty)}</span>
                     </div>
                   </div>
-                  <button type="button" data-testid="quick-remove" aria-label={t('pickup.remove')} onClick={() => quick.remove(key)} className="grid size-9 shrink-0 place-items-center self-start rounded-full text-stone transition active:scale-90">
+                  <button type="button" data-testid="quick-remove" aria-label={t('pickup.remove')} onClick={() => quick.remove(key)} className="hit grid size-9 shrink-0 place-items-center self-start rounded-full text-stone transition active:scale-90">
                     <Trash2 className="size-[18px]" />
                   </button>
                 </li>
@@ -444,7 +447,7 @@ export function QuickOrder() {
               </ul>
             )}
             {problem.unconfirmed && (
-              <Link to="/profil" data-testid="check-orders" className="mt-2 inline-block rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
+              <Link to="/profil" data-testid="check-orders" className="mt-2 inline-flex min-h-11 items-center rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">
                 {t('pickup.checkOrders')}
               </Link>
             )}

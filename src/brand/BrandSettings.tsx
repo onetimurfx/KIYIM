@@ -13,7 +13,7 @@ import type { Backdrop, GlassLevel } from './types'
 const LOGO_ERRORS: Record<LogoErrorCode, string> = {
   type: 'Faqat PNG, SVG yoki WebP fayl yuklang.',
   size: "Fayl juda katta. PNG/WebP 4 MB gacha, SVG 200 KB gacha bo'lsin.",
-  unsafe: "Bu SVG ichida skript yoki tashqi havola bor, xavfsizlik uchun qabul qilinmadi.",
+  unsafe: "Bu SVG ichida skript, tashqi havola yoki boshqa xavfli element bor. Xavfsizlik uchun qabul qilinmadi.",
   broken: "Faylni o'qib bo'lmadi. Boshqa fayl tanlang.",
 }
 
@@ -144,7 +144,7 @@ export function BrandSettings({ store = brandStore, disabled = false }: { store?
           {PRESETS.map((p) => {
             const on = brand.primary === p.primary && brand.secondary === p.secondary && brand.nameColor === p.nameColor
             return (
-              <button key={p.id} type="button" data-testid={`brand-preset-${p.id}`} aria-pressed={on} onClick={() => update({ primary: p.primary, secondary: p.secondary, nameColor: p.nameColor })} className={`glass-pill inline-flex min-h-10 items-center gap-2 rounded-full pl-2 pr-3.5 text-[13px] font-bold ${on ? 'ring-2 ring-primary' : ''}`}>
+              <button key={p.id} type="button" data-testid={`brand-preset-${p.id}`} aria-pressed={on} onClick={() => update({ primary: p.primary, secondary: p.secondary, nameColor: p.nameColor })} className={`glass-pill inline-flex min-h-11 items-center gap-2 rounded-full pl-2 pr-3.5 text-[13px] font-bold ${on ? 'ring-2 ring-primary' : ''}`}>
                 <span className="flex -space-x-1.5" aria-hidden>
                   <span className="size-6 rounded-full border border-white" style={{ background: p.primary }} />
                   <span className="size-6 rounded-full border border-white" style={{ background: p.secondary }} />
@@ -240,7 +240,7 @@ function Segmented<T extends string>({ id, label, options, value, onChange }: { 
       <span className="mb-1 block text-[13px] font-semibold text-navy-soft">{label}</span>
       <div role="radiogroup" aria-label={label} className="glass-field flex gap-1 rounded-full p-1">
         {options.map((o) => (
-          <button key={o.id} type="button" role="radio" aria-checked={value === o.id} data-testid={`brand-${id}-${o.id}`} onClick={() => onChange(o.id)} className={`min-h-10 flex-1 rounded-full text-[13px] font-bold transition-colors ${value === o.id ? 'bg-secondary text-on-secondary' : ''}`}>
+          <button key={o.id} type="button" role="radio" aria-checked={value === o.id} data-testid={`brand-${id}-${o.id}`} onClick={() => onChange(o.id)} className={`min-h-11 flex-1 rounded-full text-[13px] font-bold transition-colors ${value === o.id ? 'bg-secondary text-on-secondary' : ''}`}>
             {o.label}
           </button>
         ))}

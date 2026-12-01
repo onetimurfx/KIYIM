@@ -55,18 +55,18 @@ function DemoCard() {
         <ChevronRight className="size-4 text-stone" />
       </button>
       {admin && (
-        <button type="button" data-testid="admin-off" onClick={() => { setDemoAdmin(false); setAdmin(false) }} className="mt-2 w-full rounded-full px-3 py-2 text-[12.5px] font-semibold text-navy-soft">
+        <button type="button" data-testid="admin-off" onClick={() => { setDemoAdmin(false); setAdmin(false) }} className="mt-2 min-h-11 w-full rounded-full px-3 py-2 text-[12.5px] font-semibold text-navy-soft">
           Admin rejimidan chiqish
         </button>
       )}
       {confirm && <p className="mt-2 text-center text-[12px] text-navy-soft">Buyurtmalar, rasmlar va brend sozlamalari boshlang'ich holatga qaytadi.</p>}
       {confirm ? (
         <div className="mt-2 flex items-center gap-2">
-          <button type="button" data-testid="demo-reset-yes" onClick={() => { resetDemo(); window.location.reload() }} className="flex-1 rounded-full bg-primary px-3 py-2.5 text-[13px] font-bold text-on-primary">Ha, tozalash</button>
-          <button type="button" onClick={() => setConfirm(false)} className="flex-1 rounded-full glass-card px-3 py-2.5 text-[13px] font-bold">Bekor qilish</button>
+          <button type="button" data-testid="demo-reset-yes" onClick={() => { resetDemo(); window.location.reload() }} className="min-h-11 flex-1 rounded-full bg-primary px-3 py-2.5 text-[13px] font-bold text-on-primary">Ha, tozalash</button>
+          <button type="button" onClick={() => setConfirm(false)} className="min-h-11 flex-1 rounded-full glass-card px-3 py-2.5 text-[13px] font-bold">Bekor qilish</button>
         </div>
       ) : (
-        <button type="button" data-testid="demo-reset" onClick={() => setConfirm(true)} className="mt-2 flex w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-[12.5px] font-semibold text-navy-soft">
+        <button type="button" data-testid="demo-reset" onClick={() => setConfirm(true)} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-[12.5px] font-semibold text-navy-soft">
           <RotateCcw className="size-3.5" /> Demoni boshidan boshlash
         </button>
       )}
@@ -115,7 +115,7 @@ export function Profile() {
           ) : pickup.status === 'error' ? (
             <div role="alert" data-testid="pickup-history-error" className="flex items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-4 text-sm font-semibold text-danger-deep">
               <span>{t('order.loadFailed')}</span>
-              <button type="button" onClick={pickup.refresh} className="rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">{t('profile.retry')}</button>
+              <button type="button" onClick={pickup.refresh} className="min-h-11 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-on-primary">{t('profile.retry')}</button>
             </div>
           ) : pickup.status === 'loading' || pickup.status === 'idle' ? (
             <p role="status" className="rounded-2xl glass-card px-4 py-4 text-sm text-navy-soft">{t('order.loading')}</p>
@@ -153,7 +153,7 @@ export function Profile() {
         ) : server && status === 'error' ? (
           <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-4 text-sm font-semibold text-danger-deep">
             <span>{t('order.loadFailed')}</span>
-            <button type="button" onClick={refresh} className="rounded-full bg-danger px-4 py-2 text-[13px] font-bold text-white">{t('profile.retry')}</button>
+            <button type="button" onClick={refresh} className="min-h-11 rounded-full bg-danger px-4 py-2 text-[13px] font-bold text-white">{t('profile.retry')}</button>
           </div>
         ) : server && status === 'loading' ? (
           <p role="status" className="rounded-2xl glass-card px-4 py-4 text-sm text-navy-soft">{t('order.loading')}</p>

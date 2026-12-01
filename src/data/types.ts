@@ -60,6 +60,16 @@ export interface ShopSettings {
   deliveryFee: number | null
   deliveryFreeFrom: number | null
   supportContact: string | null
+  /** store pickup information the shop filled in (absent when none was sent) */
+  pickup?: PickupInfo
+}
+
+export interface PickupInfo {
+  /** most different products in one pickup order */
+  maxLines: number | null
+  storeAddress: string | null
+  storePhone: string | null
+  storeHours: string | null
 }
 
 export interface Outfit {

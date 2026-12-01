@@ -29,7 +29,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const chip = (on: boolean) =>
-  `max-w-full rounded-full px-3.5 py-2 text-[13px] font-semibold [overflow-wrap:anywhere] transition active:scale-95 ${on ? 'bg-secondary text-on-secondary' : 'glass-card text-navy'}`
+  `min-h-11 max-w-full rounded-full px-3.5 py-2 text-[13px] font-semibold [overflow-wrap:anywhere] transition active:scale-95 ${on ? 'bg-secondary text-on-secondary' : 'glass-card text-navy'}`
 
 export function FilterSheet({ open, onClose, draft, setDraft, onApply, resultCount }: Props) {
   const fx = facets()
@@ -45,7 +45,7 @@ export function FilterSheet({ open, onClose, draft, setDraft, onApply, resultCou
       onClose={onClose}
       title={t('filter.title')}
       headerAction={
-        <button type="button" onClick={() => setDraft({ ...EMPTY, sort: draft.sort, q: draft.q })} className="px-2 text-[13px] font-bold text-primary-ink">
+        <button type="button" onClick={() => setDraft({ ...EMPTY, sort: draft.sort, q: draft.q })} className="min-h-11 px-2 text-[13px] font-bold text-primary-ink">
           {t('filter.clear')}
         </button>
       }
@@ -107,7 +107,7 @@ export function FilterSheet({ open, onClose, draft, setDraft, onApply, resultCou
                 aria-pressed={on}
                 title={c.name}
                 onClick={() => setDraft({ ...draft, colors: toggle(draft.colors, c.name) })}
-                className={`grid size-10 place-items-center rounded-full border border-navy/15 transition active:scale-90 ${on ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#fbfaf7]' : ''}`}
+                className={`hit grid size-10 place-items-center rounded-full border border-navy/15 transition active:scale-90 ${on ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#fbfaf7]' : ''}`}
                 style={{ background: c.hex }}
               >
                 {on && <Check className="size-4" strokeWidth={3} style={{ color: isLight(c.hex) ? '#172B3A' : '#fff' }} />}

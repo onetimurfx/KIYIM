@@ -99,7 +99,7 @@ export function ProductEdit() {
   return (
     <div data-testid="admin-product-edit">
       <div className="mb-3 flex items-center gap-3">
-        <Link to="/admin/products" aria-label={A.back} className="glass grid size-10 place-items-center rounded-full"><ArrowLeft className="size-5" /></Link>
+        <Link to="/admin/products" aria-label={A.back} className="hit glass grid size-10 place-items-center rounded-full"><ArrowLeft className="size-5" /></Link>
         <h1 className="min-w-0 flex-1 truncate text-2xl">{isNew ? 'Yangi mahsulot' : product?.name}</h1>
         {product && <Badge tone={product.active ? 'on' : 'off'}>{product.active ? 'Faol' : 'Yashirin'}</Badge>}
       </div>
@@ -137,7 +137,7 @@ export function ProductEdit() {
               </div>
               <div className="flex items-center justify-between gap-3">
                 {v.id ? (
-                  <span className="text-[12px] text-navy-soft">Omborda: <b>{v.current}</b>{v.reserved ? ` (band: ${v.reserved})` : ''} · <Link to="/admin/inventory" className="text-primary-ink">o'zgartirish</Link></span>
+                  <span className="text-[12px] text-navy-soft">Omborda: <b>{v.current}</b>{v.reserved ? ` (band: ${v.reserved})` : ''} · <Link to="/admin/inventory" className="inline-flex min-h-11 items-center font-bold text-primary-ink underline underline-offset-2">o'zgartirish</Link></span>
                 ) : (
                   <Input placeholder="Boshlang'ich soni" inputMode="numeric" value={v.quantity} maxLength={6} onChange={(e) => setVar(i, { quantity: e.target.value.replace(/\D/g, '') })} aria-label="Boshlang'ich miqdor" className="max-w-40" />
                 )}
@@ -166,8 +166,8 @@ export function ProductEdit() {
                   {imageUrl(im.path) && <img src={imageUrl(im.path)!} alt="" className="size-full object-cover" loading="lazy" />}
                   {n === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-navy/80 px-2 py-0.5 text-[10px] font-bold text-white">asosiy</span>}
                   <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between">
-                    {n !== 0 ? <button type="button" aria-label="Asosiy qilish" onClick={() => void imgAct('image_cover', im.id)} className="grid size-9 place-items-center rounded-full bg-white/90"><Star className="size-4" /></button> : <span />}
-                    <button type="button" aria-label="O'chirish" onClick={() => void imgAct('image_delete', im.id)} className="grid size-9 place-items-center rounded-full bg-white/90 text-danger-deep"><Trash2 className="size-4" /></button>
+                    {n !== 0 ? <button type="button" aria-label="Asosiy qilish" onClick={() => void imgAct('image_cover', im.id)} className="hit grid size-9 place-items-center rounded-full bg-white/90"><Star className="size-4" /></button> : <span />}
+                    <button type="button" aria-label="O'chirish" onClick={() => void imgAct('image_delete', im.id)} className="hit grid size-9 place-items-center rounded-full bg-white/90 text-danger-deep"><Trash2 className="size-4" /></button>
                   </div>
                 </div>
               ))}

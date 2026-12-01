@@ -9,7 +9,7 @@
   --color-beige: #d9bfa3;
   --color-beige-soft: #efe4d6;
   --color-mist: #e6e3dc;
-  --color-stone: #5f6a73; /* darker than before: muted text now sits on translucent surfaces */
+  --color-stone: #444e57; /* muted text: still 4.5:1 where the page gradient is darkest */
   /* errors and destructive actions keep their own red, whatever the brand colour is */
   --color-danger: #bf3a48;
   --color-danger-deep: #9b2c38;
@@ -18,14 +18,15 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Brand colours: set at runtime by src/brand/theme.ts, the :root values below are the defaults. */
+/* Brand colours: set at runtime by src/brand/theme.ts, the :root values below are the defaults.
+   "primary"/"secondary" utilities use the readable fill; the raw brand colour tints the backdrop and glows. */
 @theme inline {
-  --color-primary: var(--brand-primary);
+  --color-primary: var(--brand-primary-fill);
   --color-primary-ink: var(--brand-primary-ink);
   --color-primary-deep: var(--brand-primary-deep);
   --color-primary-soft: var(--brand-primary-soft);
   --color-on-primary: var(--brand-on-primary);
-  --color-secondary: var(--brand-secondary);
+  --color-secondary: var(--brand-secondary-fill);
   --color-on-secondary: var(--brand-on-secondary);
 }
 
@@ -35,11 +36,16 @@
   --app-height: var(--tg-viewport-stable-height, 100dvh);
 
   --brand-primary: #d94b59;
-  --brand-primary-ink: #c34350;
-  --brand-primary-deep: #a83a45;
+  --brand-primary-fill: #c34450;
+  --brand-primary-ink: #8d313a;
+  --brand-primary-deep: #a33843;
   --brand-primary-soft: #f9e2e4;
   --brand-on-primary: #ffffff;
   --brand-secondary: #172b3a;
+  /* the brand colours as they tint the backdrop: very dark ones are lightened so that text on it stays readable */
+  --brand-primary-glow: #d94b59;
+  --brand-secondary-glow: #172b3a;
+  --brand-secondary-fill: #172b3a;
   --brand-on-secondary: #ffffff;
   --brand-name: #f9b928;
 
@@ -80,11 +86,11 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(75% 42% at 4% 4%, color-mix(in srgb, var(--brand-primary) 34%, transparent), transparent 72%),
-      radial-gradient(70% 40% at 100% 24%, color-mix(in srgb, var(--brand-secondary) 24%, transparent), transparent 72%),
+      radial-gradient(75% 42% at 4% 4%, color-mix(in srgb, var(--brand-primary-glow) 34%, transparent), transparent 72%),
+      radial-gradient(70% 40% at 100% 24%, color-mix(in srgb, var(--brand-secondary-glow) 24%, transparent), transparent 72%),
       radial-gradient(80% 36% at 0% 58%, rgb(217 191 163 / 0.55), transparent 72%),
-      radial-gradient(75% 42% at 96% 82%, color-mix(in srgb, var(--brand-primary) 24%, transparent), transparent 72%),
-      radial-gradient(70% 34% at 18% 100%, color-mix(in srgb, var(--brand-secondary) 18%, transparent), transparent 72%),
+      radial-gradient(75% 42% at 96% 82%, color-mix(in srgb, var(--brand-primary-glow) 24%, transparent), transparent 72%),
+      radial-gradient(70% 34% at 18% 100%, color-mix(in srgb, var(--brand-secondary-glow) 18%, transparent), transparent 72%),
       #f1eee9;
   }
   :root[data-backdrop="plain"] body::before { background: #f1eee9; }
@@ -98,6 +104,8 @@
   }
 
   p, dd, summary { overflow-wrap: break-word; }
+
+  input::placeholder, textarea::placeholder { color: var(--color-stone); opacity: 1; }
 
   :focus-visible {
     outline: 2.5px solid var(--brand-primary-ink);
@@ -156,7 +164,8 @@
   }
   /* modal sheets hold a lot of text */
   .glass-sheet {
-    background: linear-gradient(180deg, rgb(248 246 242 / calc(var(--glass-fill-strong) + 0.2)), rgb(244 242 238 / calc(var(--glass-fill-strong) + 0.12)));
+    /* never thinner than 0.8: dark photographs behind a "clear" sheet would otherwise swallow its labels */
+    background: linear-gradient(180deg, rgb(248 246 242 / max(0.84, calc(var(--glass-fill-strong) + 0.2))), rgb(244 242 238 / max(0.8, calc(var(--glass-fill-strong) + 0.12))));
     -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(190%);
     backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(190%);
     border: 1px solid var(--glass-edge);
@@ -170,7 +179,8 @@
   }
   /* the large caption panel on a banner photograph */
   .glass-photo {
-    background: rgb(255 255 255 / var(--glass-fill-strong));
+    /* at least 0.6, so that the caption stays readable over a black photograph with "clear" glass */
+    background: rgb(255 255 255 / max(0.6, var(--glass-fill-strong)));
     -webkit-backdrop-filter: blur(10px) saturate(160%);
     backdrop-filter: blur(10px) saturate(160%);
     border: 1px solid var(--glass-edge);
@@ -183,10 +193,22 @@
     box-shadow: var(--glass-light);
   }
 
-  /* filled buttons get the same light reflex as the glass */
+  /* a small control or text link keeps its look but takes touches on an area of at least 44px */
+  .hit { position: relative; }
+  .hit::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+
+  /* filled buttons get the same light reflex as the glass, faint enough to keep their text readable */
   :where(button, a).bg-primary,
   :where(button, a).bg-secondary {
-    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 52%);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 42%);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 22px -12px rgb(23 43 58 / 0.55);
   }
   :where(button, a).bg-primary { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 22px -9px color-mix(in srgb, var(--brand-primary) 75%, transparent); }

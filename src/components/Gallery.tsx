@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react'
 import { t } from '../i18n'
+import { useModalLayer } from '../lib/overlay'
 import { pictureCount, ProductImage } from './ProductImage'
 
 interface Props {
@@ -47,7 +48,7 @@ export function Gallery({ productId, name, images, sample = true }: Props) {
             </button>
           ))}
         </div>
-        {sample && <span className="glass-chip pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wider text-navy-soft">{t('common.sample')}</span>}
+        {sample && <span className="glass-chip pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wider text-navy">{t('common.sample')}</span>}
         <span data-testid="gallery-counter" className="glass-chip pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-bold tabular-nums">
           <Expand className="size-3" aria-hidden />
           {index + 1}/{COUNT}
@@ -84,31 +85,29 @@ function Lightbox({ open, onClose, index, setIndex, count: COUNT, productId, ima
   const prevRef = useRef(prev)
   nextRef.current = next
   prevRef.current = prev
+  const panel = useRef<HTMLDivElement>(null)
+  useModalLayer(open, onClose, panel)
 
   useEffect(() => {
     if (!open) return
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
       if (e.key === 'ArrowRight') nextRef.current()
       if (e.key === 'ArrowLeft') prevRef.current()
     }
     window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow
-    }
-  }, [open, onClose])
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={panel}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={name}
-          className="viewer-scrim fixed inset-0 z-[70] flex flex-col bg-navy/80 backdrop-blur-xl"
+          className="viewer-scrim fixed inset-0 z-[70] flex flex-col bg-navy/80 outline-none backdrop-blur-xl"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -124,7 +123,7 @@ function Lightbox({ open, onClose, index, setIndex, count: COUNT, productId, ima
             <span data-testid="lightbox-counter" className="text-sm font-bold tabular-nums">
               {index + 1}/{COUNT}
             </span>
-            <button type="button" onClick={onClose} aria-label={t('gallery.close')} className="grid size-10 place-items-center rounded-full bg-white/15">
+            <button type="button" onClick={onClose} aria-label={t('gallery.close')} className="hit grid size-10 place-items-center rounded-full bg-white/15">
               <X className="size-5" />
             </button>
           </div>

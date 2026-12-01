@@ -43,6 +43,10 @@ export interface Order {
   /** official order number, only for sync 'server' */
   orderNumber?: string
   status?: OrderStatus
+  /** time of the latest status change (server orders) */
+  updatedAt?: string
+  /** why the shop cancelled it, in the shop's words */
+  cancelReason?: string
   /** unverified Telegram id (display/prefill only, the backend will verify initData) */
   telegramUserId?: number
 }
@@ -266,6 +270,8 @@ export function fromServerOrder(raw: unknown): Order | null {
     deliveryPending: o.deliveryPending,
     total: o.total,
     sync: 'server',
+    ...(isStr(o.updatedAt) && !Number.isNaN(Date.parse(o.updatedAt)) ? { updatedAt: o.updatedAt } : {}),
+    ...(o.status === 'cancelled' && isStr(o.cancelReason) ? { cancelReason: o.cancelReason } : {}),
   }
 }
 

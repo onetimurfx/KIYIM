@@ -45,8 +45,8 @@ export function Dashboard() {
 
       <h2 className="mb-2 mt-6 text-[17px]">Ombor va katalog</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat to="/admin/inventory" label="Tugagan" value={d.stock.out} tone="hot" />
-        <Stat to="/admin/inventory" label={`Kam (≤ ${d.stock.threshold})`} value={d.stock.low} tone="hot" />
+        <Stat to="/admin/inventory?filter=out" label="Tugagan" value={d.stock.out} tone="hot" />
+        <Stat to="/admin/inventory?filter=low" label={`Kam (≤ ${d.stock.threshold})`} value={d.stock.low} tone="hot" />
         <Stat to="/admin/products" label="Faol mahsulotlar" value={d.catalog.active} sub={`${d.catalog.inactive} ta yashirin`} />
         <Stat to="/admin/customers" label="Mijozlar" value={d.customers.total} sub={`bugun +${d.customers.newToday}`} />
       </div>

@@ -67,8 +67,8 @@ export function Chips<T extends string>({ value, options, onChange, label }: { v
     <div role="tablist" aria-label={label} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
       {options.map((o) => (
         <button key={o.id} type="button" role="tab" aria-selected={value === o.id} onClick={() => onChange(o.id)}
-          className={`min-h-10 shrink-0 rounded-full px-4 text-[13px] font-semibold transition-colors ${value === o.id ? 'bg-secondary text-on-secondary' : 'glass-pill text-navy'}`}>
-          {o.label}{o.count !== undefined && <span className="ml-1.5 opacity-70">{o.count}</span>}
+          className={`min-h-11 shrink-0 rounded-full px-4 text-[13px] font-semibold transition-colors ${value === o.id ? 'bg-secondary text-on-secondary' : 'glass-pill text-navy'}`}>
+          {o.label}{o.count !== undefined && <span className="ml-1.5 font-medium">{o.count}</span>}
         </button>
       ))}
     </div>

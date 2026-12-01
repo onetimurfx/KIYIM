@@ -48,7 +48,7 @@ export function BannerCarousel() {
               <span aria-hidden className={`absolute inset-0 bg-gradient-to-tr to-transparent ${TONES[b.tone]}`} />
               <span className="glass-photo relative m-3 block rounded-[22px] px-4 py-3">
                 <span className="line-clamp-2 font-display text-[22px] font-semibold leading-tight [overflow-wrap:anywhere]">{b.title}</span>
-                <span className="mt-0.5 line-clamp-2 text-[12.5px] text-navy-soft [overflow-wrap:anywhere]">{b.subtitle}</span>
+                <span className="mt-0.5 line-clamp-2 text-[12.5px] font-medium text-navy [overflow-wrap:anywhere]">{b.subtitle}</span>
               </span>
               <span className="glass-chip absolute right-3 top-3 grid size-9 place-items-center rounded-full text-navy">
                 <ArrowUpRight className="size-[18px]" />

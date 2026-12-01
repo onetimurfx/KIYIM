@@ -20,10 +20,10 @@ export function ProductCard({ product, grid = false }: { product: Product; grid?
       <div className="relative aspect-[6/7] overflow-hidden rounded-[24px] glass-card">
         <ProductImage productId={product.id} images={product.images} width={grid ? 240 : 160} height={grid ? 280 : 187} className={`size-full transition-transform duration-500 group-active:scale-105 ${out ? 'opacity-45 grayscale-[0.4]' : ''}`} />
         <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
-          {product.isNew && <span className="rounded-full bg-secondary px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-on-secondary">{t('common.new')}</span>}
-          {off > 0 && <span className="rounded-full bg-primary px-2.5 py-1 text-[10px] font-extrabold text-on-primary">-{off}%</span>}
+          {product.isNew && <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-on-secondary">{t('common.new')}</span>}
+          {off > 0 && <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-extrabold text-on-primary">-{off}%</span>}
         </div>
-        {product.sample && <span className="glass-chip absolute bottom-2.5 left-2.5 rounded-full px-2 py-0.5 text-[9px] font-bold tracking-wider text-navy-soft">{t('common.sample')}</span>}
+        {product.sample && <span className="glass-chip absolute bottom-2.5 left-2.5 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider text-navy">{t('common.sample')}</span>}
         {out && (
           <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-navy/85 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-white">
             {t('common.outOfStock')}
@@ -31,7 +31,7 @@ export function ProductCard({ product, grid = false }: { product: Product; grid?
         )}
       </div>
       <div className="mt-2.5 flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-[10.5px] font-bold uppercase tracking-[0.12em] text-stone">{getBrand(product.brandId)?.name}</p>
+        <p className="min-w-0 truncate text-[11px] font-bold uppercase tracking-[0.07em] text-stone">{getBrand(product.brandId)?.name}</p>
         <span className="flex shrink-0 -space-x-1" aria-hidden>
           {shown.map((c) => (
             <span key={c.name} className="size-3 rounded-full border border-white ring-1 ring-navy/15" style={{ background: c.hex }} />
@@ -41,7 +41,7 @@ export function ProductCard({ product, grid = false }: { product: Product; grid?
       <p className="mt-0.5 truncate text-[14.5px] font-semibold leading-tight">{product.name}</p>
       <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
         <span className="whitespace-nowrap text-[14.5px] font-extrabold text-navy">{formatUZS(product.price)}</span>
-        {product.oldPrice && <span className="whitespace-nowrap text-[11px] text-stone line-through">{formatUZS(product.oldPrice)}</span>}
+        {product.oldPrice && <span className="whitespace-nowrap text-[12px] text-stone line-through">{formatUZS(product.oldPrice)}</span>}
       </p>
       {low && <p className="mt-0.5 text-[11.5px] font-bold text-danger-deep">{t('product.lowStock', { n: product.stock })}</p>}
     </Link>

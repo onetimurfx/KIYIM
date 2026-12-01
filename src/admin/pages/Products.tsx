@@ -59,7 +59,7 @@ export function Products() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-bold">{p.name}</p>
                 <p className="truncate text-[12px] text-stone">{brandText(p.brandName)} · {p.categoryName}</p>
-                <p className="text-[13px] font-semibold">{uzs(p.price)}{p.oldPrice ? <span className="ml-1.5 text-[12px] font-normal text-stone line-through">{uzs(p.oldPrice)}</span> : null}</p>
+                <p className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] font-semibold"><span className="whitespace-nowrap">{uzs(p.price)}</span>{p.oldPrice ? <span className="whitespace-nowrap text-[12px] font-normal text-stone line-through">{uzs(p.oldPrice)}</span> : null}</p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <Badge tone={p.active ? 'on' : 'off'}>{p.active ? 'Faol' : 'Yashirin'}</Badge>

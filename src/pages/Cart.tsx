@@ -70,20 +70,20 @@ export function Cart() {
                 <ProductImage productId={p.id} images={p.images} width={88} height={88} className="size-full" />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-start justify-between gap-2">
-                  <Link to={`/mahsulot/${p.id}`} className="min-w-0 truncate text-[15.5px] font-semibold leading-tight">
-                    {p.name}
+                <div className="-mt-2 flex items-center justify-between gap-2">
+                  <Link to={`/mahsulot/${p.id}`} className="flex min-h-11 min-w-0 flex-1 items-center text-[15.5px] font-semibold leading-tight">
+                    <span className="truncate">{p.name}</span>
                   </Link>
-                  <button type="button" data-testid="remove-line" onClick={() => remove(key)} aria-label={`${t('cart.remove')}: ${p.name}`} className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-stone active:bg-navy/[0.06]">
+                  <button type="button" data-testid="remove-line" onClick={() => remove(key)} aria-label={`${t('cart.remove')}: ${p.name}`} className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-stone active:bg-navy/[0.06]">
                     <Trash2 className="size-[17px]" />
                   </button>
                 </div>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-navy-soft">
+                <p className="mt-2.5 flex flex-wrap items-center gap-x-2 text-[12px] text-navy-soft">
                   <span data-testid="line-variant">
                     {l.color} · {t('common.size')} {l.size}
                   </span>
                   {canChange && (
-                    <button type="button" data-testid="change-variant" onClick={() => openEdit(key)} className="inline-flex items-center gap-1 rounded-full bg-navy/[0.06] px-2 py-0.5 text-[11.5px] font-bold text-navy">
+                    <button type="button" data-testid="change-variant" onClick={() => openEdit(key)} className="hit inline-flex items-center gap-1 rounded-full bg-navy/[0.06] px-2.5 py-1 text-[11.5px] font-bold text-navy">
                       <SlidersHorizontal className="size-3" />
                       {t('cart.change')}
                     </button>
@@ -104,15 +104,16 @@ export function Cart() {
       <div className="mx-4 mt-5">
         <Totals subtotal={subtotal} count={count} />
       </div>
-      <Link to="/katalog" className="mx-4 mt-4 inline-block text-[14px] font-bold text-primary-ink">
+      <Link to="/katalog" className="mx-4 mt-2 inline-flex min-h-11 items-center text-[14px] font-bold text-primary-ink">
         {t('cart.toCatalog')}
       </Link>
 
       <DockPanel>
-        <div className="glass-nav flex items-center gap-3 rounded-[28px] p-2.5 pl-4">
-          <div className="min-w-0 flex-1 leading-tight">
-            <p className="text-[10.5px] font-bold uppercase tracking-wider text-stone">{total.deliveryPending ? t('totals.totalNoDelivery') : t('totals.total')}</p>
-            <p data-testid="panel-total" className="truncate text-[17px] font-extrabold tabular-nums">
+        {/* a sum is never cut: on a narrow phone with a long total the button moves under it */}
+        <div className="glass-nav flex flex-wrap items-center gap-2.5 rounded-[28px] p-2.5 pl-4">
+          <div className="min-w-min flex-1 leading-tight">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-stone">{total.deliveryPending ? t('totals.totalNoDelivery') : t('totals.total')}</p>
+            <p data-testid="panel-total" className="whitespace-nowrap text-[15px] font-extrabold tabular-nums min-[360px]:text-[17px]">
               {formatUZS(total.total)}
             </p>
           </div>
@@ -120,7 +121,7 @@ export function Cart() {
             type="button"
             data-testid="checkout"
             onClick={() => navigate('/savatcha/buyurtma')}
-            className="shrink-0 whitespace-nowrap rounded-full bg-primary px-5 py-3.5 text-[13.5px] font-bold text-on-primary transition active:scale-[0.97]"
+            className="ml-auto shrink-0 whitespace-nowrap rounded-full bg-primary px-4 min-[360px]:px-5 py-3.5 text-[13.5px] font-bold text-on-primary transition active:scale-[0.97]"
           >
             {t('cart.checkout')}
           </button>
@@ -159,7 +160,7 @@ export function Cart() {
                   aria-label={c.name}
                   aria-pressed={color === c.name}
                   onClick={() => setColor(c.name)}
-                  className={`size-10 rounded-full border border-navy/15 ${color === c.name ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
+                  className={`hit size-10 rounded-full border border-navy/15 ${color === c.name ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : ''}`}
                   style={{ background: c.hex }}
                 />
               ))}
@@ -176,7 +177,7 @@ export function Cart() {
                   aria-checked={size === s}
                   disabled={Boolean(editLine) && variantQty(editProduct, s, color) < (editLine?.qty ?? 1) && !(s === editLine?.size && color === editLine?.color)}
                   onClick={() => setSize(s)}
-                  className={`min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold disabled:line-through disabled:opacity-35 ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'}`}
+                  className={`min-h-11 min-w-12 rounded-2xl px-4 py-2.5 text-sm font-bold disabled:line-through disabled:opacity-35 ${size === s ? 'bg-secondary text-on-secondary' : 'glass-card'}`}
                 >
                   {s}
                 </button>

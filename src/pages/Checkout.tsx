@@ -88,7 +88,7 @@ export function Checkout() {
             )
           })}
         </ul>
-        <Link to="/savatcha" className="mt-2 inline-block text-[13px] font-bold text-primary-ink">
+        <Link to="/savatcha" className="mt-1 inline-flex min-h-11 items-center text-[13px] font-bold text-primary-ink">
           {t('checkout.backToCart')}
         </Link>
 

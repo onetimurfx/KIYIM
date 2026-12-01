@@ -18,7 +18,7 @@ export function Totals({ subtotal, count, config = getDeliveryConfig() }: { subt
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-3 text-[14px] text-navy-soft">
         <span>{t('totals.delivery')}</span>
-        <span data-testid="delivery-fee" className={`text-right font-semibold ${tot.deliveryPending ? 'text-[#b5651d]' : tot.deliveryFree ? 'text-[#4f6a3c]' : ''} tabular-nums`}>
+        <span data-testid="delivery-fee" className={`text-right font-semibold ${tot.deliveryPending ? 'text-[#844509]' : tot.deliveryFree ? 'text-[#38502a]' : ''} tabular-nums`}>
           {tot.deliveryPending ? t('totals.deliveryPending') : tot.deliveryFree ? t('totals.deliveryFree') : formatUZS(tot.deliveryFee ?? 0)}
         </span>
       </div>

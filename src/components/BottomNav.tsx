@@ -41,7 +41,7 @@ export function BottomNav() {
                     >
                       <Zap className="size-[26px]" fill="currentColor" strokeWidth={1.5} />
                     </motion.span>
-                    <span className="text-center text-[9.5px] font-extrabold uppercase leading-[1.05] tracking-wide text-primary-ink max-[359px]:text-[8.5px] max-[359px]:tracking-normal">
+                    <span className="text-center text-[10.5px] font-extrabold uppercase leading-[1.05] tracking-wide text-primary-ink max-[359px]:text-[9px] max-[359px]:tracking-normal">
                       {t(key)
                         .split(' ')
                         .map((w) => (
@@ -69,14 +69,14 @@ export function BottomNav() {
                           animate={{ scale: 1 }}
                           data-testid="nav-cart-badge"
                           aria-label={`${count}`}
-                          className="absolute -right-2.5 -top-2 grid min-w-[17px] place-items-center rounded-full bg-primary px-1 text-[10px] font-extrabold leading-[17px] text-on-primary"
+                          className="absolute -right-2.5 -top-2 grid min-w-[17px] place-items-center rounded-full bg-primary px-1 text-[11px] font-extrabold leading-[17px] text-on-primary"
                         >
                           {count}
                         </motion.span>
                       )}
                     </span>
                     <span
-                      className={`relative text-[9.5px] font-bold uppercase leading-none tracking-wide max-[359px]:text-[8.5px] max-[359px]:tracking-normal ${isActive ? 'text-navy' : 'text-navy-soft'}`}
+                      className={`relative text-[10.5px] font-bold uppercase leading-none tracking-normal max-[359px]:text-[9px] max-[359px]:tracking-normal ${isActive ? 'text-navy' : 'text-navy-soft'}`}
                     >
                       {t(key)}
                     </span>

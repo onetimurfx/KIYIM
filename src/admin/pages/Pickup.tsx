@@ -97,7 +97,7 @@ function PickupSheet({ id, onClose, onChanged }: { id: string | null; onClose: (
       footer={o && !mode && ['pending', 'preparing', 'ready_for_pickup'].includes(o.status) ? (
         <div className="flex flex-wrap gap-2">
           {o.status === 'pending' && <Btn busy={act.busy} onClick={() => void simple('start_preparing')} className="flex-1" data-testid="pk-start">Yig'ishni boshlash</Btn>}
-          {o.status === 'preparing' && <Btn busy={act.busy} onClick={() => void simple('mark_ready')} className="flex-1" data-testid="pk-ready">Tayyor (kod yuboriladi)</Btn>}
+          {o.status === 'preparing' && <Btn busy={act.busy} onClick={() => void simple('mark_ready')} className="flex-1" data-testid="pk-ready">Tayyor (kod yaratiladi)</Btn>}
           {o.status === 'ready_for_pickup' && <Btn onClick={() => setMode('complete')} className="flex-1" data-testid="pk-complete">Topshirish</Btn>}
           {canCancel && <Btn kind="danger" onClick={() => setMode('cancel')} data-testid="pk-cancel">Bekor qilish</Btn>}
         </div>
@@ -110,7 +110,7 @@ function PickupSheet({ id, onClose, onChanged }: { id: string | null; onClose: (
           {act.error && <Notice>{act.error}</Notice>}
           <section className="rounded-2xl glass-card p-3.5">
             <Row k="Ism">{o.contact.name}</Row>
-            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex items-center gap-1 text-primary-ink"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
+            <Row k="Telefon"><a href={`tel:${o.contact.phone}`} className="inline-flex min-h-11 items-center gap-1 text-primary-ink underline underline-offset-2"><Phone className="size-3.5" />{phoneFmt(o.contact.phone)}</a></Row>
             {o.contact.comment && <Row k="Izoh">{o.contact.comment}</Row>}
             {o.status === 'pending' && <Row k="Qabul muddati">{when(o.pendingExpiresAt)}</Row>}
             {o.status === 'ready_for_pickup' && <Row k="Saqlanadi">{when(o.readyExpiresAt)} gacha</Row>}
@@ -129,7 +129,7 @@ function PickupSheet({ id, onClose, onChanged }: { id: string | null; onClose: (
 
           {mode === 'cancel' && (
             <section className="space-y-2 rounded-2xl bg-primary-soft p-3.5">
-              <Field label="Bekor qilish sababi (mijozga yuboriladi)"><Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} data-testid="pk-reason" /></Field>
+              <Field label="Bekor qilish sababi (mijozga ko'rsatiladi)"><Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} data-testid="pk-reason" /></Field>
               <div className="flex gap-2"><Btn kind="ghost" onClick={() => setMode(null)} className="flex-1">{A.cancel}</Btn><Btn busy={act.busy} disabled={reason.trim().length < 3} onClick={() => void cancel()} className="flex-1" data-testid="pk-cancel-confirm">{A.confirm}</Btn></div>
             </section>
           )}
