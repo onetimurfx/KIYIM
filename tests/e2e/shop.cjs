@@ -143,8 +143,44 @@ module.exports = async ({ browser, BASE, check, wait, standIn }) => {
     await page.setViewportSize({ width, height: 800 }); await go('/savatcha')
     const inCart = await smallTargets('[data-testid="cart-line"]')
     check(inCart.length === 0, `cart line at ${width}px: every control at least 44px ${inCart.join(' | ')}`)
+    // an eight-digit sum is the widest the panel has to show
+    const panel = await page.evaluate(() => {
+      const sum = document.querySelector('[data-testid="panel-total"]'); const real = sum.textContent
+      const fits = () => { const a = sum.getBoundingClientRect(), b = document.querySelector('[data-testid="checkout"]').getBoundingClientRect(); return sum.scrollWidth <= sum.clientWidth && a.height < 30 && (a.right <= b.left + 0.5 || a.bottom <= b.top + 0.5) && b.right <= innerWidth }
+      const now = fits(); sum.textContent = "88 888 000 so'm"; const long = fits(); sum.textContent = real
+      return { real, now, long }
+    })
+    check(panel.now && panel.long, `cart total at ${width}px is shown whole, also with a very long sum ${JSON.stringify(panel)}`)
   }
   await shot('17-cart')
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 }); await go('/profil')
+    await id('pickup-history-item').first().click(); await wait(600)
+    const seen = await page.evaluate(() => {
+      const whole = (el) => !!el && el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth
+      const ref = document.querySelector('[data-testid="pickup-ref"]'); const title = document.querySelector('header h1')
+      const prices = [...document.querySelectorAll('[data-testid="pickup-order"] span')].filter((e) => !e.children.length && /so'm$/.test(e.textContent))
+      // count the text's own line boxes: a flex item can be taller than its single line of text
+      const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size }
+      return { ref: ref?.textContent, refWhole: whole(ref), titleWhole: whole(title), prices: prices.length, lines: Math.max(...prices.map(lines)) }
+    })
+    check(/^BRP-\d{6}-\d{5}$/.test(seen.ref ?? '') && seen.refWhole && seen.titleWhole, `pickup order at ${width}px shows its whole number ${JSON.stringify(seen)}`)
+    check(seen.prices > 0 && seen.lines === 1, `pickup order at ${width}px: no price breaks onto two lines`)
+  }
+  await shot('17-pickup-number')
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 }); await go('/profil')
+    await id('pickup-history-item').filter({ hasText: /tayyor/i }).first().click(); await wait(600)
+    const code = await id('pickup-code').evaluate((el) => {
+      const real = el.textContent
+      // the widest letters the code alphabet has
+      const fits = () => { const r = document.createRange(); r.selectNodeContents(el); const rows = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; return rows === 1 && el.scrollWidth <= el.clientWidth }
+      const now = fits(); el.textContent = 'WWWWMMMM'; const wide = fits(); el.textContent = real
+      return { real, now, wide }
+    })
+    check(code.now && code.wide, `pickup code at ${width}px stays on one line ${JSON.stringify(code)}`)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.setViewportSize({ width: 390, height: 844 })
 
   // ---- nothing to report without orders

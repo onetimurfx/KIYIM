@@ -109,10 +109,11 @@ export function Cart() {
       </Link>
 
       <DockPanel>
-        <div className="glass-nav flex items-center gap-3 rounded-[28px] p-2.5 pl-4">
-          <div className="min-w-0 flex-1 leading-tight">
+        {/* a sum is never cut: on a narrow phone with a long total the button moves under it */}
+        <div className="glass-nav flex flex-wrap items-center gap-2.5 rounded-[28px] p-2.5 pl-4">
+          <div className="min-w-min flex-1 leading-tight">
             <p className="text-[11px] font-bold uppercase tracking-wider text-stone">{total.deliveryPending ? t('totals.totalNoDelivery') : t('totals.total')}</p>
-            <p data-testid="panel-total" className="truncate text-[17px] font-extrabold tabular-nums">
+            <p data-testid="panel-total" className="whitespace-nowrap text-[15px] font-extrabold tabular-nums min-[360px]:text-[17px]">
               {formatUZS(total.total)}
             </p>
           </div>
@@ -120,7 +121,7 @@ export function Cart() {
             type="button"
             data-testid="checkout"
             onClick={() => navigate('/savatcha/buyurtma')}
-            className="shrink-0 whitespace-nowrap rounded-full bg-primary px-5 py-3.5 text-[13.5px] font-bold text-on-primary transition active:scale-[0.97]"
+            className="ml-auto shrink-0 whitespace-nowrap rounded-full bg-primary px-4 min-[360px]:px-5 py-3.5 text-[13.5px] font-bold text-on-primary transition active:scale-[0.97]"
           >
             {t('cart.checkout')}
           </button>

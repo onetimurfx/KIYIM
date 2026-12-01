@@ -146,8 +146,17 @@ export function PickupOrderView() {
   const o = order
   return (
     <div className="pb-40" data-testid="pickup-order" data-status={o.status}>
-      <PageHeader title={o.orderNumber} right={<StatusChip status={o.status} />} />
+      <PageHeader title={t('order.title')} />
       <div className="space-y-4 px-4">
+        {/* the number is what the customer quotes at the counter: shown whole, never cut by the header */}
+        <section className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[26px] glass-card px-4 py-3">
+          <div>
+            <p className="text-[12px] font-bold uppercase tracking-wider text-stone">{t('order.numberLabel')}</p>
+            <p data-testid="pickup-ref" className="mt-0.5 select-all whitespace-nowrap text-[20px] font-extrabold tracking-wide tabular-nums">{o.orderNumber}</p>
+          </div>
+          <StatusChip status={o.status} />
+        </section>
+
         {stale && open && (
           <div data-testid="pickup-stale" role="status" className="rounded-2xl bg-[#fbeedd]/75 px-4 py-3 text-[13px] font-semibold text-[#7a4a14]">
             {t('pickup.stale')}
@@ -172,7 +181,7 @@ export function PickupOrderView() {
         {o.pickupCode && (
           <section data-testid="pickup-code-card" className="rounded-[28px] bg-secondary p-5 text-center text-on-secondary">
             <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] opacity-90">{t('pickup.codeTitle')}</p>
-            <p data-testid="pickup-code" aria-label={t('pickup.codeTitle')} className="mt-2 select-all text-[38px] font-extrabold tracking-[0.22em] tabular-nums">
+            <p data-testid="pickup-code" aria-label={t('pickup.codeTitle')} className="mt-2 select-all whitespace-nowrap pl-[0.14em] text-[clamp(22px,7.8vw,34px)] font-extrabold tracking-[0.14em] tabular-nums">
               {o.pickupCode}
             </p>
             <p className="mt-1 text-[12.5px] opacity-90">{t('pickup.codeWarn')}</p>
@@ -196,16 +205,16 @@ export function PickupOrderView() {
                   <ProductImage productId={i.productId} images={getProduct(i.productId)?.images} width={56} height={56} className="size-full" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-semibold">{i.name}</p>
+                  <p className="line-clamp-2 text-[14px] font-semibold leading-tight">{i.name}</p>
                   <p className="text-[12.5px] text-navy-soft">{i.color} · {i.size} · {i.qty} {t('common.pcs')}</p>
                 </div>
-                <span className="text-[14px] font-extrabold tabular-nums">{formatUZS(i.unitPrice * i.qty)}</span>
+                <span className="whitespace-nowrap text-[14px] font-extrabold tabular-nums">{formatUZS(i.unitPrice * i.qty)}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex items-baseline justify-between border-t border-navy/[0.07] pt-3">
+          <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-navy/[0.07] pt-3">
             <span className="text-[12px] font-extrabold uppercase tracking-wider text-stone">{t('pickup.total')}</span>
-            <span data-testid="pickup-order-total" className="text-[20px] font-extrabold tabular-nums">{formatUZS(o.total)}</span>
+            <span data-testid="pickup-order-total" className="whitespace-nowrap text-[20px] font-extrabold tabular-nums">{formatUZS(o.total)}</span>
           </div>
           <p className="mt-2 flex items-center gap-2 text-[12.5px] text-navy-soft">
             <Store className="size-4 text-primary-ink" />

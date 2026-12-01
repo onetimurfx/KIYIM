@@ -270,13 +270,13 @@ export function QuickOrder() {
                   data-product-id={p.id}
                   aria-pressed={on}
                   onClick={() => pick(p.id)}
-                  className={`w-[112px] shrink-0 rounded-[20px] p-1.5 text-left transition active:scale-[0.97] ${on ? 'glass-card ring-2 ring-primary' : 'glass-pill'}`}
+                  className={`w-[124px] shrink-0 rounded-[20px] p-1.5 text-left transition active:scale-[0.97] ${on ? 'glass-card ring-2 ring-primary' : 'glass-pill'}`}
                 >
                   <div className="aspect-[6/7] overflow-hidden rounded-2xl">
                     <ProductImage productId={p.id} images={p.images} width={100} height={117} className="size-full" />
                   </div>
                   <p className="mt-1.5 truncate px-1 text-[12.5px] font-semibold leading-tight">{p.name}</p>
-                  <p className="px-1 pb-0.5 text-[12px] font-extrabold tabular-nums">{formatUZS(p.price)}</p>
+                  <p className="whitespace-nowrap px-1 pb-0.5 text-[12px] font-extrabold tabular-nums">{formatUZS(p.price)}</p>
                   {p.sample && <p className="px-1 pb-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#76430c]">{t('common.sample')}</p>}
                 </button>
               )
