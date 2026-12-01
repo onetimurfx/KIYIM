@@ -30,9 +30,9 @@ export function Outfit() {
       <PageHeader title={outfit.title} />
       <div className="px-4">
         <p className="text-[14px] text-navy-soft">{outfit.note}</p>
-        <div className="glass mt-3 flex items-baseline justify-between rounded-2xl px-4 py-3">
+        <div className="glass mt-3 flex flex-wrap items-baseline justify-between gap-x-3 rounded-2xl px-4 py-3">
           <span className="text-[12px] font-semibold uppercase tracking-wider text-stone">{t('outfit.total')}</span>
-          <span className="text-xl font-extrabold">{formatUZS(outfitTotal(outfit))}</span>
+          <span className="whitespace-nowrap text-xl font-extrabold">{formatUZS(outfitTotal(outfit))}</span>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5">
           {outfitProducts(outfit).map((p) => (

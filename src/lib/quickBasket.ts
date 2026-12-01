@@ -3,10 +3,11 @@
  * rules) and holds only real, in-stock variants. Pure functions, no React: see tests/unit/quickBasket.test.ts.
  */
 import type { Product } from '../data/types'
-import { variantQty } from '../data/catalog'
+import { settings, variantQty } from '../data/catalog'
 
-/** the server refuses more lines; the UI stops earlier (the server answers TOO_MANY_LINES if the limit changes) */
+/** default line limit; the shop may set its own (admin settings), see lineLimit() */
 export const MAX_LINES = 10
+export const lineLimit = () => settings.pickup?.maxLines ?? MAX_LINES
 
 export interface QuickLine {
   productId: string
@@ -45,7 +46,8 @@ export function addLine(lines: QuickLine[], line: QuickLine, get: Lookup): AddRe
     next[at] = { ...lines[at], qty: Math.min(cap, lines[at].qty + qty) }
     return { ok: true, lines: next }
   }
-  if (lines.length >= MAX_LINES) return { ok: false, reason: 'lines', max: MAX_LINES }
+  const max = lineLimit()
+  if (lines.length >= max) return { ok: false, reason: 'lines', max }
   return { ok: true, lines: [...lines, { productId: line.productId, size: line.size, color: line.color, qty: Math.min(cap, qty) }] }
 }
 
@@ -72,7 +74,7 @@ export function sanitizeBasket(raw: unknown, get: Lookup): QuickLine[] {
     const key = lineKey(l as QuickLine)
     if (out.some((x) => lineKey(x) === key)) continue
     out.push({ productId: l.productId, size: l.size, color: l.color, qty: Math.min(cap, Math.max(1, Math.floor(l.qty))) })
-    if (out.length >= MAX_LINES) break
+    if (out.length >= lineLimit()) break
   }
   return out
 }

@@ -5,7 +5,7 @@ import type { OrderStatus, PickupStatus } from './types'
 export const A = {
   title: 'Admin panel',
   back: "Do'konga qaytish",
-  nav: { dashboard: 'Dashboard', orders: 'Buyurtmalar', pickup: 'Pickup', products: 'Mahsulotlar', categories: 'Kategoriyalar', inventory: 'Ombor', customers: 'Mijozlar', settings: 'Sozlamalar' },
+  nav: { dashboard: 'Dashboard', orders: 'Buyurtmalar', pickup: 'Pickup', products: 'Mahsulotlar', categories: 'Kategoriyalar', inventory: 'Ombor', customers: 'Mijozlar', brand: 'Brend', settings: 'Sozlamalar' },
   loading: 'Yuklanmoqda…',
   retry: 'Qayta urinish',
   save: 'Saqlash',
@@ -42,6 +42,7 @@ const ERR: Record<string, string> = {
   DUPLICATE_VARIANT: "Bunday o'lcham va rang allaqachon bor.",
   STOCK_BELOW_RESERVED: "Ombor miqdori band qilingan (pickup) miqdordan kam bo'lishi mumkin emas.",
   FILE_MISSING: "Rasm yuklanmagan. Qayta urinib ko'ring.",
+  UPLOAD_FAILED: "Rasm saqlanmadi: brauzer xotirasi to'lgan bo'lishi mumkin. Keraksiz rasmlarni o'chiring yoki Profilda demoni boshidan boshlang.",
   TOO_MANY_IMAGES: "Rasmlar soni chegaradan oshdi (12 ta).",
   UNSUPPORTED_TYPE: 'Faqat JPG, PNG yoki WebP rasm mumkin.',
   STORAGE_UNAVAILABLE: 'Rasm saqlash xizmati hozir ishlamayapti.',

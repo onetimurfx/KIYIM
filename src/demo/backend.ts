@@ -108,13 +108,17 @@ function orderJson(o: DOrder) {
   return {
     id: o.id, orderNumber: o.orderNumber, status: o.status, source: 'cart', createdAt: o.createdAt, contact: { ...o.contact }, items: o.items.map(itemJson),
     subtotal: o.subtotal, deliveryFee: o.deliveryFee, deliveryPending: o.deliveryPending, total: o.total,
+    updatedAt: lastEvent(o.history) ?? o.createdAt,
+    cancelReason: o.status === 'cancelled' ? ([...o.history].reverse().find((h) => h.status === 'cancelled')?.note ?? null) : null,
   }
 }
+
+const lastEvent = (history: { at: string }[]): string | undefined => history[history.length - 1]?.at
 
 function pickupJson(p: DPickup) {
   return {
     id: p.id, orderNumber: p.orderNumber, status: p.status, createdAt: p.createdAt, pendingExpiresAt: p.pendingExpiresAt, readyExpiresAt: p.readyExpiresAt,
-    completedAt: p.completedAt, closedReason: p.closedReason, closeNote: p.closeNote, contact: { ...p.contact }, items: p.items.map(itemJson),
+    completedAt: p.completedAt, closedReason: p.closedReason, closeNote: p.closeNote, contact: { ...p.contact }, items: p.items.map(itemJson), updatedAt: lastEvent(p.history) ?? p.createdAt,
     subtotal: p.subtotal, total: p.total, payment: { status: p.paid ? 'paid' : 'unpaid', method: 'cash', paidAt: p.paidAt }, pickupCode: p.status === 'ready_for_pickup' ? p.pickupCode : null,
   }
 }
@@ -135,7 +139,10 @@ function catalogJson(db: DemoDb) {
       })),
     outfits: db.outfits,
     banners: db.banners,
-    settings: { deliveryConfigured: db.settings.deliveryFee !== null, deliveryFee: db.settings.deliveryFee, deliveryFreeFrom: db.settings.deliveryFreeFrom, supportContact: db.settings.supportContact },
+    settings: {
+      deliveryConfigured: db.settings.deliveryFee !== null, deliveryFee: db.settings.deliveryFee, deliveryFreeFrom: db.settings.deliveryFreeFrom, supportContact: db.settings.supportContact,
+      pickup: { maxLines: db.settings.pickup.maxLines, storeAddress: db.settings.pickup.storeAddress, storePhone: db.settings.pickup.storePhone, storeHours: db.settings.pickup.storeHours },
+    },
   }
 }
 
@@ -354,7 +361,7 @@ function adminGet(resource: string, p: AdminParams): Record<string, unknown> {
       const status = String(p.status ?? '')
       const cat = String(p.category ?? '')
       const rows = db.products
-        .filter((x) => (!status || (status === 'active') === x.active) && (!cat || x.categoryId === cat) && (!q || has(`${x.name} ${brandName(db, x.brandId)}`, q)))
+        .filter((x) => (!status || (status === 'active') === x.active) && (!cat || x.categoryId === cat) && (!q || has(`${x.name} ${brandName(db, x.brandId)} ${x.variants.map((v) => v.sku ?? '').join(' ')}`, q)))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       return {
         total: rows.length,
@@ -378,7 +385,7 @@ function adminGet(resource: string, p: AdminParams): Record<string, unknown> {
       const filter = String(p.filter ?? 'all')
       const rows = db.products.flatMap((x) =>
         x.variants.map((v) => ({
-          variantId: v.id, productId: x.id, productName: x.name, size: v.size, colorName: v.colorName, colorHex: v.colorHex, sku: v.sku, quantity: v.quantity, reserved: v.reserved, available: available(v), active: v.active && x.active,
+          variantId: v.id, productId: x.id, productName: x.name, size: v.size, colorName: v.colorName, colorHex: v.colorHex, sku: v.sku, quantity: v.quantity, reserved: v.reserved, available: available(v), active: v.active && x.active, lastChange: v.lastChange ?? null,
         })),
       )
         .filter((r) => (!q || has(`${r.productName} ${r.colorName} ${r.size} ${r.sku ?? ''}`, q)) && (filter === 'out' ? r.available <= 0 : filter === 'low' ? r.available > 0 && r.available <= THRESHOLD : true))
@@ -582,6 +589,7 @@ function adminPost(resource: string, body: Record<string, unknown>): Record<stri
         const target = body.mode === 'set' ? n : v.quantity + n
         if (target < 0) throw bad('INVALID_REQUEST', { field: 'value' })
         if (target < v.reserved) throw conflict('STOCK_BELOW_RESERVED', { reserved: v.reserved })
+        v.lastChange = { at: iso(Date.now()), from: v.quantity, to: target, reason: str(body.reason, 200) || null }
         v.quantity = target
         return {}
       }
@@ -725,7 +733,12 @@ async function adminUpload(uploadUrl: string, file: Blob): Promise<void> {
       const c = document.createElement('canvas')
       c.width = Math.max(1, Math.round(img.width * k))
       c.height = Math.max(1, Math.round(img.height * k))
-      c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height)
+      const g = c.getContext('2d')
+      if (g) {
+        g.fillStyle = '#ffffff' // JPEG has no transparency: without this a transparent PNG turns black
+        g.fillRect(0, 0, c.width, c.height)
+        g.drawImage(img, 0, 0, c.width, c.height)
+      }
       resolve(c.toDataURL('image/jpeg', 0.8))
     }
     img.onerror = () => resolve(url)

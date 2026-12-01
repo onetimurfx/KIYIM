@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
@@ -15,6 +15,8 @@ import { OrderView } from './pages/OrderView'
 import { PickupOrderView } from './pages/PickupOrderView'
 import { Profile } from './pages/Profile'
 import { useBackButton } from './lib/telegram'
+import { useBackend } from './lib/backendContext'
+import { closeTopLayer, useLayerCount } from './lib/overlay'
 import { CartProvider } from './lib/cart'
 import { OrdersProvider } from './lib/ordersStore'
 import { QuickProvider } from './lib/quick'
@@ -47,16 +49,31 @@ export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  // Telegram's native BackButton on every screen that is not one of the five main tabs.
-  const goBack = useCallback(() => (window.history.length > 1 ? navigate(-1) : navigate('/')), [navigate])
-  useBackButton(!ROOTS.has(location.pathname), goBack)
+  // Telegram's native BackButton: on every screen that is not one of the five main tabs, and whenever a sheet or the
+  // photo viewer is open (there it closes that layer first).
+  const layers = useLayerCount()
+  const goBack = useCallback(() => {
+    if (closeTopLayer()) return
+    if (window.history.length > 1) navigate(-1)
+    else navigate('/')
+  }, [navigate])
+  useBackButton(layers > 0 || !ROOTS.has(location.pathname), goBack)
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [location.pathname])
 
+  // Whatever was changed in the admin panel (price, stock, settings) is read again when the visitor returns to the shop.
+  const inAdmin = location.pathname === '/admin' || location.pathname.startsWith('/admin/')
+  const { reload } = useBackend()
+  const wasInAdmin = useRef(inAdmin)
+  useEffect(() => {
+    if (wasInAdmin.current && !inAdmin) void reload()
+    wasInAdmin.current = inAdmin
+  }, [inAdmin, reload])
+
   // The admin panel is its own bundle (loaded on demand) and does not use the shop's carts, dock or animation wrapper.
-  if (location.pathname === '/admin' || location.pathname.startsWith('/admin/')) {
+  if (inAdmin) {
     return (
       <Suspense fallback={<div className="grid min-h-[var(--app-height)] place-items-center text-sm text-stone">…</div>}>
         <AdminApp />
