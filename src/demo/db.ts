@@ -5,7 +5,9 @@
  */
 import { buildSeed } from './seed'
 
-export interface DVariant { id: string; size: string; colorName: string; colorHex: string; sku: string | null; active: boolean; quantity: number; reserved: number }
+export interface DVariant { id: string; size: string; colorName: string; colorHex: string; sku: string | null; active: boolean; quantity: number; reserved: number
+  /** the latest manual stock correction made in the admin panel */
+  lastChange?: { at: string; from: number; to: number; reason: string | null } }
 export interface DImage { id: string; path: string; sortOrder: number }
 export interface DProduct {
   id: string; name: string; brandId: string; categoryId: string; description: string; price: number; oldPrice: number | null

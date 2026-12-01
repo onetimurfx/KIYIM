@@ -9,8 +9,12 @@ Sayt: https://onetimurfx.github.io/KIYIM/
 - 27 ta namunaviy kiyim mahsuloti, 11 kategoriya, filtr, qidiruv, komplektlar, yaqinda ko'rilganlar.
 - Haqiqiy fotosuratlar (Unsplash), yagona Liquid Glass interfeys.
 - **Brendni sozlash**: Profil → «Brendni sozlash» (yoki Admin → Brend, faqat egasi): nom, logotip, ranglar, shisha va fon ko'rinishi.
-- Savat → buyurtma berish (yetkazib berish narxi/bepul yetkazish qoidasi) → Profilda buyurtmalar tarixi.
-- Tezkor buyurtma (do'kondan olib ketish): kod bilan topshirish.
+- Savat → buyurtma berish (yetkazib berish narxi/bepul yetkazish qoidasi) → Profilda buyurtmalar tarixi. Buyurtma sahifasi
+  joriy holatni, bekor qilinganda do'kon sababini ko'rsatadi.
+- Tezkor buyurtma (do'kondan olib ketish): kod bilan topshirish; do'kon manzili, ish vaqti va bir buyurtmadagi mahsulot
+  chegarasi admin sozlamalaridan olinadi.
+- Bosh sahifadagi qo'ng'iroqcha: o'z buyurtmalaringizning so'nggi holati (haqiqiy ma'lumot, push-xabar emas).
+- Telegram «Orqaga» tugmasi avval ochiq oynani yoki rasm ko'rish rejimini yopadi.
 - **Demo admin panel**: Profil → «Demo admin panelga kirish». Buyurtma holatlari, tezkor buyurtmalar, mahsulotlar (rasm yuklash bilan),
   kategoriyalar, ombor, mijozlar, sozlamalar. Mijoz tomonidagi o'zgarishlar admin panelda, admin o'zgarishlari mijoz tomonida ko'rinadi.
 - Profil → «Demoni boshidan boshlash» boshlang'ich ma'lumotlarni qaytaradi.
@@ -23,7 +27,10 @@ npm test           # unit testlar
 npm run build      # tsc + vite build
 ```
 GitHub Pages uchun `VITE_BASE=/KIYIM/` (`.github/workflows/deploy.yml` buni o'zi beradi).
-Brauzer testi (telefon o'lchami): `VITE_BASE=/KIYIM/ npm run build && node tests/e2e/demo.cjs`.
+Brauzer testi (telefon o'lchami): `npm run test:e2e`.
+Node.js 22.22.2+ (yoki 24.15+) kerak: SVG testlaridagi `jsdom` shuni talab qiladi.
+`.github/workflows/ci.yml` pull request va `audit/**`, `feature/**` branchlariga push qilinganda build, unit va brauzer
+testlarini ishga tushiradi; u hech narsani deploy qilmaydi.
 Chrome topilmasa `CHROME_PATH` bilan ko'rsating. Testlar Unsplash o'rniga «TEST FOTO» belgili vaqtinchalik rasmlarni
 beradi, shuning uchun haqiqiy suratlarning mosligi qo'lda tekshiriladi.
 

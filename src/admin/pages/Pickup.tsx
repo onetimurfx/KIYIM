@@ -97,7 +97,7 @@ function PickupSheet({ id, onClose, onChanged }: { id: string | null; onClose: (
       footer={o && !mode && ['pending', 'preparing', 'ready_for_pickup'].includes(o.status) ? (
         <div className="flex flex-wrap gap-2">
           {o.status === 'pending' && <Btn busy={act.busy} onClick={() => void simple('start_preparing')} className="flex-1" data-testid="pk-start">Yig'ishni boshlash</Btn>}
-          {o.status === 'preparing' && <Btn busy={act.busy} onClick={() => void simple('mark_ready')} className="flex-1" data-testid="pk-ready">Tayyor (kod yuboriladi)</Btn>}
+          {o.status === 'preparing' && <Btn busy={act.busy} onClick={() => void simple('mark_ready')} className="flex-1" data-testid="pk-ready">Tayyor (kod yaratiladi)</Btn>}
           {o.status === 'ready_for_pickup' && <Btn onClick={() => setMode('complete')} className="flex-1" data-testid="pk-complete">Topshirish</Btn>}
           {canCancel && <Btn kind="danger" onClick={() => setMode('cancel')} data-testid="pk-cancel">Bekor qilish</Btn>}
         </div>
@@ -129,7 +129,7 @@ function PickupSheet({ id, onClose, onChanged }: { id: string | null; onClose: (
 
           {mode === 'cancel' && (
             <section className="space-y-2 rounded-2xl bg-primary-soft p-3.5">
-              <Field label="Bekor qilish sababi (mijozga yuboriladi)"><Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} data-testid="pk-reason" /></Field>
+              <Field label="Bekor qilish sababi (mijozga ko'rsatiladi)"><Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} data-testid="pk-reason" /></Field>
               <div className="flex gap-2"><Btn kind="ghost" onClick={() => setMode(null)} className="flex-1">{A.cancel}</Btn><Btn busy={act.busy} disabled={reason.trim().length < 3} onClick={() => void cancel()} className="flex-1" data-testid="pk-cancel-confirm">{A.confirm}</Btn></div>
             </section>
           )}

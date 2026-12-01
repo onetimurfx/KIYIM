@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react'
 import { t } from '../i18n'
+import { useModalLayer } from '../lib/overlay'
 import { pictureCount, ProductImage } from './ProductImage'
 
 interface Props {
@@ -84,31 +85,29 @@ function Lightbox({ open, onClose, index, setIndex, count: COUNT, productId, ima
   const prevRef = useRef(prev)
   nextRef.current = next
   prevRef.current = prev
+  const panel = useRef<HTMLDivElement>(null)
+  useModalLayer(open, onClose, panel)
 
   useEffect(() => {
     if (!open) return
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
       if (e.key === 'ArrowRight') nextRef.current()
       if (e.key === 'ArrowLeft') prevRef.current()
     }
     window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow
-    }
-  }, [open, onClose])
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={panel}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={name}
-          className="viewer-scrim fixed inset-0 z-[70] flex flex-col bg-navy/80 backdrop-blur-xl"
+          className="viewer-scrim fixed inset-0 z-[70] flex flex-col bg-navy/80 outline-none backdrop-blur-xl"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

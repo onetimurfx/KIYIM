@@ -42,6 +42,9 @@
   --brand-primary-soft: #f9e2e4;
   --brand-on-primary: #ffffff;
   --brand-secondary: #172b3a;
+  /* the brand colours as they tint the backdrop: very dark ones are lightened so that text on it stays readable */
+  --brand-primary-glow: #d94b59;
+  --brand-secondary-glow: #172b3a;
   --brand-secondary-fill: #172b3a;
   --brand-on-secondary: #ffffff;
   --brand-name: #f9b928;
@@ -83,11 +86,11 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(75% 42% at 4% 4%, color-mix(in srgb, var(--brand-primary) 34%, transparent), transparent 72%),
-      radial-gradient(70% 40% at 100% 24%, color-mix(in srgb, var(--brand-secondary) 24%, transparent), transparent 72%),
+      radial-gradient(75% 42% at 4% 4%, color-mix(in srgb, var(--brand-primary-glow) 34%, transparent), transparent 72%),
+      radial-gradient(70% 40% at 100% 24%, color-mix(in srgb, var(--brand-secondary-glow) 24%, transparent), transparent 72%),
       radial-gradient(80% 36% at 0% 58%, rgb(217 191 163 / 0.55), transparent 72%),
-      radial-gradient(75% 42% at 96% 82%, color-mix(in srgb, var(--brand-primary) 24%, transparent), transparent 72%),
-      radial-gradient(70% 34% at 18% 100%, color-mix(in srgb, var(--brand-secondary) 18%, transparent), transparent 72%),
+      radial-gradient(75% 42% at 96% 82%, color-mix(in srgb, var(--brand-primary-glow) 24%, transparent), transparent 72%),
+      radial-gradient(70% 34% at 18% 100%, color-mix(in srgb, var(--brand-secondary-glow) 18%, transparent), transparent 72%),
       #f1eee9;
   }
   :root[data-backdrop="plain"] body::before { background: #f1eee9; }
@@ -161,7 +164,8 @@
   }
   /* modal sheets hold a lot of text */
   .glass-sheet {
-    background: linear-gradient(180deg, rgb(248 246 242 / calc(var(--glass-fill-strong) + 0.2)), rgb(244 242 238 / calc(var(--glass-fill-strong) + 0.12)));
+    /* never thinner than 0.8: dark photographs behind a "clear" sheet would otherwise swallow its labels */
+    background: linear-gradient(180deg, rgb(248 246 242 / max(0.84, calc(var(--glass-fill-strong) + 0.2))), rgb(244 242 238 / max(0.8, calc(var(--glass-fill-strong) + 0.12))));
     -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(190%);
     backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(190%);
     border: 1px solid var(--glass-edge);
@@ -175,7 +179,8 @@
   }
   /* the large caption panel on a banner photograph */
   .glass-photo {
-    background: rgb(255 255 255 / var(--glass-fill-strong));
+    /* at least 0.6, so that the caption stays readable over a black photograph with "clear" glass */
+    background: rgb(255 255 255 / max(0.6, var(--glass-fill-strong)));
     -webkit-backdrop-filter: blur(10px) saturate(160%);
     backdrop-filter: blur(10px) saturate(160%);
     border: 1px solid var(--glass-edge);

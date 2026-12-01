@@ -1,5 +1,5 @@
 /** Turns a brand into CSS variables (see src/index.css) plus the page title and icon. */
-import { fillFor, isWeakFill, mix, onColor, readableOn, SURFACE, TEXT_SURFACE } from './color'
+import { backdropTint, fillFor, isWeakFill, mix, onColor, readableOn, SURFACE, TEXT_SURFACE } from './color'
 import { DEFAULT_BRAND } from './defaults'
 import type { BrandConfig } from './types'
 
@@ -13,6 +13,9 @@ export function themeVars(b: BrandConfig): Record<string, string> {
     '--brand-primary-soft': soft,
     '--brand-on-primary': onColor(b.primary),
     '--brand-secondary': b.secondary,
+    // the strongest share each colour has in the backdrop gradients (src/index.css)
+    '--brand-primary-glow': backdropTint(b.primary, 0.34),
+    '--brand-secondary-glow': backdropTint(b.secondary, 0.24),
     '--brand-secondary-fill': fillFor(b.secondary),
     '--brand-on-secondary': onColor(b.secondary),
     '--brand-primary-edge': readableOn(b.primary, SURFACE, 3),

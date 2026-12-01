@@ -5,8 +5,9 @@ import { EmptyState, PageHeader, primaryBtn } from '../components/ui'
 import { ProductImage } from '../components/ProductImage'
 import { getProduct } from '../data/catalog'
 import { ProgressSteps, StatusChip } from '../components/PickupStatus'
+import { StoreInfo } from '../components/StoreInfo'
 import { BackendError } from '../lib/backend'
-import { errorMessage, useBackend } from '../lib/backendContext'
+import { errorMessage, useBackend, useCatalogVersion } from '../lib/backendContext'
 import { formatUZS } from '../lib/format'
 import { canCancel, isOpen, type PickupOrder } from '../lib/pickup'
 import { usePickup } from '../lib/pickupStore'
@@ -28,6 +29,7 @@ export function PickupOrderView() {
   const { id = '' } = useParams()
   const { orders, load, cancel } = usePickup()
   const { mode, auth } = useBackend()
+  useCatalogVersion() // store address and hours come with the catalog
   const toast = useToast()
   const order: PickupOrder | undefined = orders.find((o) => o.id === id)
   const [state, setState] = useState<Load>(order ? 'ok' : 'loading')
@@ -174,13 +176,16 @@ export function PickupOrderView() {
               {o.pickupCode}
             </p>
             <p className="mt-1 text-[12.5px] opacity-90">{t('pickup.codeWarn')}</p>
-            <button type="button" data-testid="pickup-code-copy" onClick={() => void copy(o.pickupCode!)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-[13px] font-bold">
+            <button type="button" data-testid="pickup-code-copy" onClick={() => void copy(o.pickupCode!)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-current px-4 py-2 text-[13px] font-bold">
               <Copy className="size-4" />
               {t('pickup.codeCopy')}
             </button>
             {o.readyExpiresAt && <p className="mt-3 text-[12.5px] opacity-90">{t('pickup.readyUntil', { time: when(o.readyExpiresAt) })}</p>}
           </section>
         )}
+
+        {/* where to come: only while there is still something to collect */}
+        {open && <StoreInfo />}
 
         <section className="rounded-[26px] glass-card p-4">
           <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-stone" style={{ fontFamily: 'var(--font-sans)' }}>{t('pickup.items')}</h2>

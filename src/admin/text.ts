@@ -42,6 +42,7 @@ const ERR: Record<string, string> = {
   DUPLICATE_VARIANT: "Bunday o'lcham va rang allaqachon bor.",
   STOCK_BELOW_RESERVED: "Ombor miqdori band qilingan (pickup) miqdordan kam bo'lishi mumkin emas.",
   FILE_MISSING: "Rasm yuklanmagan. Qayta urinib ko'ring.",
+  UPLOAD_FAILED: "Rasm saqlanmadi: brauzer xotirasi to'lgan bo'lishi mumkin. Keraksiz rasmlarni o'chiring yoki Profilda demoni boshidan boshlang.",
   TOO_MANY_IMAGES: "Rasmlar soni chegaradan oshdi (12 ta).",
   UNSUPPORTED_TYPE: 'Faqat JPG, PNG yoki WebP rasm mumkin.',
   STORAGE_UNAVAILABLE: 'Rasm saqlash xizmati hozir ishlamayapti.',

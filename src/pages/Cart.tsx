@@ -70,15 +70,15 @@ export function Cart() {
                 <ProductImage productId={p.id} images={p.images} width={88} height={88} className="size-full" />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-start justify-between gap-2">
-                  <Link to={`/mahsulot/${p.id}`} className="min-w-0 truncate text-[15.5px] font-semibold leading-tight">
-                    {p.name}
+                <div className="-mt-2 flex items-center justify-between gap-2">
+                  <Link to={`/mahsulot/${p.id}`} className="flex min-h-11 min-w-0 flex-1 items-center text-[15.5px] font-semibold leading-tight">
+                    <span className="truncate">{p.name}</span>
                   </Link>
-                  <button type="button" data-testid="remove-line" onClick={() => remove(key)} aria-label={`${t('cart.remove')}: ${p.name}`} className="hit -mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-stone active:bg-navy/[0.06]">
+                  <button type="button" data-testid="remove-line" onClick={() => remove(key)} aria-label={`${t('cart.remove')}: ${p.name}`} className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-stone active:bg-navy/[0.06]">
                     <Trash2 className="size-[17px]" />
                   </button>
                 </div>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-navy-soft">
+                <p className="mt-2.5 flex flex-wrap items-center gap-x-2 text-[12px] text-navy-soft">
                   <span data-testid="line-variant">
                     {l.color} · {t('common.size')} {l.size}
                   </span>

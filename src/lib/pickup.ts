@@ -31,6 +31,8 @@ export interface PickupOrder {
   orderNumber: string
   status: PickupStatus
   createdAt: string
+  /** time of the latest change (the creation time when none was sent) */
+  updatedAt: string
   /** while pending: the shop must accept before this time, otherwise the order expires */
   pendingExpiresAt: string | null
   readyExpiresAt: string | null
@@ -84,6 +86,7 @@ export function sanitizePickupOrder(raw: unknown): PickupOrder | null {
   const ps = pay?.status
   return {
     id, orderNumber, status, createdAt,
+    updatedAt: date(o.updatedAt) ?? createdAt,
     pendingExpiresAt: status === 'pending' ? date(o.pendingExpiresAt) : null,
     readyExpiresAt: status === 'ready_for_pickup' ? date(o.readyExpiresAt) : null,
     completedAt: date(o.completedAt),

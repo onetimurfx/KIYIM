@@ -6,6 +6,7 @@ import { ProductImage } from '../components/ProductImage'
 import { QtyStepper } from '../components/QtyStepper'
 import { ContactFields } from '../components/ContactFields'
 import { NoBackendNotice } from '../components/NoticeBanner'
+import { StoreInfo } from '../components/StoreInfo'
 import { activeProducts, getBrand, getProduct } from '../data/catalog'
 import { formatUZS } from '../lib/format'
 import { clearAttemptId, getAttemptId, useContactDraft } from '../lib/drafts'
@@ -13,7 +14,7 @@ import { focusFirstInvalid } from '../lib/useOrderForm'
 import { errorMessage, useBackend, useCatalogVersion } from '../lib/backendContext'
 import { usePickup, type PickupPlaceOutcome } from '../lib/pickupStore'
 import { useQuick } from '../lib/quick'
-import { capFor, colorsInStock, lineKey, MAX_LINES, sampleNames, sizesInStock } from '../lib/quickBasket'
+import { capFor, colorsInStock, lineKey, lineLimit, sampleNames, sizesInStock } from '../lib/quickBasket'
 import { useToast } from '../lib/toast'
 import { getTelegramUser } from '../lib/telegram'
 import { validateField, type ContactErrors, type ContactField } from '../lib/validation'
@@ -176,7 +177,8 @@ export function QuickOrder() {
   }
 
   const samples = sampleNames(quick.lines, getProduct)
-  const full = quick.lines.length >= MAX_LINES
+  const maxLines = lineLimit()
+  const full = quick.lines.length >= maxLines
   const demo = mode !== 'server'
 
   const submit = async (e: FormEvent) => {
@@ -237,6 +239,7 @@ export function QuickOrder() {
           <Store className="mt-0.5 size-[18px] shrink-0 text-primary-ink" />
           <p>{t('pickup.note')}</p>
         </div>
+        <StoreInfo className="mt-3" />
         <div className="mt-3 space-y-3">
           <NoBackendNotice />
           {!online && (
@@ -371,14 +374,14 @@ export function QuickOrder() {
               <Plus className="size-[18px]" />
               {t('pickup.add')}
             </button>
-            {full && <p className="mt-2 text-[12.5px] font-semibold text-primary-ink">{t('pickup.maxLines', { n: MAX_LINES })}</p>}
+            {full && <p className="mt-2 text-[12.5px] font-semibold text-primary-ink">{t('pickup.maxLines', { n: maxLines })}</p>}
           </div>
         )}
 
         {/* 2. the basket */}
         <h2 className={`${H} mt-8 flex justify-between`} style={{ fontFamily: 'var(--font-sans)' }}>
           <span>2. {t('pickup.stepTitle2')}</span>
-          {quick.lines.length > 0 && <span className="normal-case tracking-normal">{t('pickup.linesCount', { n: quick.lines.length, max: MAX_LINES })}</span>}
+          {quick.lines.length > 0 && <span className="normal-case tracking-normal">{t('pickup.linesCount', { n: quick.lines.length, max: maxLines })}</span>}
         </h2>
         {quick.lines.length === 0 ? (
           <p data-testid="quick-basket-empty" className="rounded-2xl glass-card px-4 py-4 text-[14px] text-navy-soft">

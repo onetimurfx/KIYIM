@@ -64,6 +64,20 @@ export const MIN_NAME_CONTRAST = 1.35
 export const isWeakFill = (color: string): boolean => contrast(color, SURFACE) < MIN_FILL_CONTRAST
 export const isWeakName = (color: string): boolean => contrast(color, SURFACE) < MIN_NAME_CONTRAST
 
+/** the page colour behind the glass and the faintest text drawn straight on it (--color-stone, see src/index.css) */
+export const PAGE = '#F1EEE9'
+export const MUTED_TEXT = '#444E57'
+
+/** Lightens `color` just enough that muted text stays readable where `share` of it tints the page.
+ *  The default brand pair already passes, so the designed backdrop is unchanged. */
+export function backdropTint(color: string, share: number): string {
+  for (let step = 0; step <= 100; step++) {
+    const c = mix(color, '#FFFFFF', step / 100)
+    if (contrast(MUTED_TEXT, mix(PAGE, c, share)) >= 4.55) return c
+  }
+  return '#FFFFFF'
+}
+
 /** Darkens `color` just enough to reach `min` contrast on a light surface. */
 export function readableOn(color: string, surface: string, min = 4.5): string {
   for (let step = 0; step <= 20; step++) {

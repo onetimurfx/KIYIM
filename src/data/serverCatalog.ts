@@ -73,7 +73,10 @@ export function mapSettings(raw: unknown): ShopSettings {
   const s = isObj(raw) ? raw : {}
   const fee = int(s.deliveryFee)
   const free = int(s.deliveryFreeFrom)
+  const p = isObj(s.pickup) ? s.pickup : null
+  const lines = p ? int(p.maxLines) : null
   return {
+    ...(p ? { pickup: { maxLines: lines !== null && lines >= 1 && lines <= 50 ? lines : null, storeAddress: str(p.storeAddress, 300), storePhone: str(p.storePhone, 40), storeHours: str(p.storeHours, 300) } } : {}),
     // never "configured" unless the server says so AND gave a usable number
     deliveryConfigured: s.deliveryConfigured === true && fee !== null,
     deliveryFee: s.deliveryConfigured === true ? fee : null,

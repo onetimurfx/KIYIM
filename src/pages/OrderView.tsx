@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CheckCircle2, CloudOff, FileX2, TriangleAlert } from 'lucide-react'
+import { CheckCircle2, CloudOff, FileX2, TriangleAlert, XCircle } from 'lucide-react'
 import { PageHeader, EmptyState, primaryBtn } from '../components/ui'
 import { ProductImage } from '../components/ProductImage'
 import { getProduct } from '../data/catalog'
@@ -65,23 +65,26 @@ export function OrderView() {
   }
 
   const isServer = order.sync === 'server'
+  const orderStatus = order.status ?? 'new'
+  const cancelled = orderStatus === 'cancelled'
 
   return (
     <div className="pb-40">
       <PageHeader title={t('order.title')} right={isServer ? undefined : <DraftBadge />} />
       <div className="space-y-4 px-4">
         {isServer && (
-          <section data-testid="order-confirmed" role="status" className="rounded-[28px] bg-[#e8f1df]/75 p-5 text-[#2f4a1f]">
+          <section data-testid="order-confirmed" data-status={orderStatus} role="status" className={`rounded-[28px] p-5 ${cancelled ? 'bg-danger-soft text-danger-deep' : 'bg-[#e8f1df]/75 text-[#2f4a1f]'}`}>
             <div className="flex items-center gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#cfe3bd]">
-                <CheckCircle2 className="size-5" />
+              <span className={`grid size-11 shrink-0 place-items-center rounded-full ${cancelled ? 'bg-white/70' : 'bg-[#cfe3bd]'}`}>
+                {cancelled ? <XCircle className="size-5" /> : <CheckCircle2 className="size-5" />}
               </span>
               <div>
-                <p className="text-[12px] font-extrabold uppercase tracking-wider opacity-80">{t('order.status')}: {t(`order.status.${order.status ?? 'new'}`)}</p>
-                <h2 className="text-[22px] leading-tight">{t('order.serverTitle')}</h2>
+                <p className="text-[12px] font-extrabold uppercase tracking-wider">{t('order.status')}: {t(`order.status.${orderStatus}`)}</p>
+                <h2 className="text-[22px] leading-tight">{t(`order.headline.${orderStatus}`)}</h2>
               </div>
             </div>
-            <p className="mt-3 text-[14px] leading-snug">{t('order.serverBody')}</p>
+            {cancelled && order.cancelReason && <p data-testid="order-cancel-reason" className="mt-3 text-[14px] font-semibold leading-snug">{t('order.cancelReason', { text: order.cancelReason })}</p>}
+            <p className="mt-3 text-[14px] leading-snug">{t(cancelled ? 'order.cancelledBody' : 'order.serverBody')}</p>
           </section>
         )}
         {!isServer && (

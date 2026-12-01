@@ -150,7 +150,7 @@ function OrderSheet({ id, onClose, onChanged }: { id: string | null; onClose: ()
 
           {canFee && (
             <section className="rounded-2xl glass-card p-3.5">
-              <Field label="Yetkazish narxi (so'm)" hint={o.deliveryPending ? "Mijoz narx belgilanmaguncha jami summani ko'rmaydi." : undefined}>
+              <Field label="Yetkazish narxi (so'm)" hint={o.deliveryPending ? "Narx belgilanmaguncha mijoz jami summani yetkazishsiz ko'radi." : undefined}>
                 <div className="flex gap-2">
                   <Input inputMode="numeric" value={fee} onChange={(e) => setFee(e.target.value.replace(/\D/g, ''))} data-testid="fee-input" />
                   <Btn kind="ghost" disabled={!feeOk} busy={act.busy} onClick={() => void saveFee()} data-testid="fee-save">{A.save}</Btn>

@@ -141,6 +141,7 @@ async function waitFor(url) { for (let i = 0; i < 60; i++) { try { if ((await fe
     }
 
     await require('./redesign.cjs')({ browser, ctx, page, BASE, go, shot, check, wait, visible, photoRequests, standIn })
+    await require('./shop.cjs')({ browser, BASE, check, wait, standIn })
 
     // ---- persistence + reset
     await go('/profil')
